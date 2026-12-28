@@ -56,10 +56,10 @@ function Aging() {
     <div>
       <PageHeader title="Aging & Collections" subtitle={`Open balances by days past due as of ${fmtDate(state.asOf)}. Current is shown separately from past-due buckets.`} />
       <Panel bodyClassName="p-0">
-        <div className="px-3 pt-1">
+        <div className="px-4 pt-4">
           <TabBar value={side === "AR" ? "ar" : "ap"} onChange={(v) => { setOpen(null); set({ tab: v, bucket: undefined }); }} tabs={[{ value: "ar", label: "AR · buyers" }, { value: "ap", label: "AP · publishers" }]} />
         </div>
-        <div className="grid grid-cols-2 gap-2 border-b border-border p-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 border-b border-border p-4 md:grid-cols-5">
           {totals.map((t) => (
             <button
               key={t.bucket}
@@ -70,15 +70,15 @@ function Aging() {
             >
               <div className={labelCls}>{t.bucket === "Current" ? "Current · not due" : `${t.bucket} days past due`}</div>
               <div className={cn("mt-0.5 text-sm font-semibold tabular-nums", t.bucket !== "Current" && t.bucket !== "0–30" && t.total > 0 && "text-destructive")}>{fmtMoney(t.total)}</div>
-              <div className="text-[11px] text-muted-foreground">{t.count} document(s) · USD equiv.</div>
+              <div className="text-xs text-muted-foreground">{t.count} document(s) · USD equiv.</div>
             </button>
           ))}
         </div>
         {byPartner.length === 0 ? <Empty>No open balance{bucket ? " in this bucket" : ""}.</Empty> : null}
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">{side === "AR" ? "Buyer" : "Publisher"}</th>
                 {BUCKETS.map((b) => <th key={b} className="px-3 py-2 text-right font-medium">{b}</th>)}
                 <th className="px-3 py-2 text-right font-medium">Total</th>
@@ -137,11 +137,11 @@ function Aging() {
         </div>
       </Panel>
 
-      <Panel title="Totals by legal entity and currency" className="mt-4" bodyClassName="p-0">
+      <Panel title="Totals by legal entity and currency" className="mt-6" bodyClassName="p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">Entity</th>
                 <th className="px-3 py-2 text-left font-medium">Currency</th>
                 {BUCKETS.map((b) => <th key={b} className="px-3 py-2 text-right font-medium">{b}</th>)}

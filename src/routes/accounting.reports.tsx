@@ -75,14 +75,14 @@ function Reports() {
         {tab === "ar" || tab === "ap" ? <DataTable columns={agingCols} rows={aging} rowKey={(i) => i.doc.id} empty="No open balances." /> : null}
         {tab === "network" ? (
           <div>
-            <div className="flex flex-wrap items-end gap-3 border-b border-border p-3">
+            <div className="flex flex-wrap items-end gap-3 border-b border-border p-4">
               <label><span className={`${labelCls} mb-1 block`}>From</span><input type="date" className={cn(inputCls, "w-[150px]")} value={from} min="2026-12-01" onChange={(e) => setFrom(e.target.value)} /></label>
               <label><span className={`${labelCls} mb-1 block`}>To</span><input type="date" className={cn(inputCls, "w-[150px]")} value={to} max={state.asOf} onChange={(e) => setTo(e.target.value)} /></label>
-              <p className="text-[11px] text-muted-foreground">Approved events only, counted once per unique event ID. USD.</p>
+              <p className="text-xs text-muted-foreground">Approved events only, counted once per unique event ID. USD.</p>
             </div>
-            <table className="w-full text-xs tabular-nums">
+            <table className="w-full text-sm tabular-nums">
               <thead>
-                <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                   <th className="px-4 py-2 text-left font-medium">Network</th>
                   <th className="px-3 py-2 text-right font-medium">Revenue</th>
                   <th className="px-3 py-2 text-right font-medium">Publisher cost</th>
@@ -112,9 +112,9 @@ function Reports() {
           </div>
         ) : null}
         {tab === "cashflow" ? (
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                 <th className="px-4 py-2 text-left font-medium">Week</th>
                 <th className="px-3 py-2 text-right font-medium">AR due</th>
                 <th className="px-3 py-2 text-right font-medium">AR projected</th>

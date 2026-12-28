@@ -89,7 +89,7 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
             {doc.manual ? <Pill>Manual</Pill> : <Pill>Auto-generated</Pill>}
             <Pill tone="warning">DEMO</Pill>
           </div>
-          <SheetDescription className="mt-1 text-xs">
+          <SheetDescription className="mt-1 text-sm">
             {ar ? "Buyer invoice (accounts receivable)" : "Publisher bill / payout (accounts payable)"} · {entityName(state, doc.entityId)}
           </SheetDescription>
         </div>
@@ -118,7 +118,7 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
           </section>
 
           {drift ? (
-            <div className="mx-5 mb-3 rounded-md border border-info/30 bg-info/10 p-3 text-xs">
+            <div className="mx-5 mb-3 rounded-md border border-info/30 bg-info/10 p-3 text-sm">
               <div className="flex items-center gap-1.5 font-medium text-info">
                 <AlertTriangle className="size-3.5" strokeWidth={1.5} /> Adjustment review
               </div>
@@ -173,9 +173,9 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
           </Section>
 
           <Section title="Source breakdown">
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr className="text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                   <th className="py-1 font-medium">Network · campaign</th>
                   <th className="py-1 font-medium">Traffic</th>
                   <th className="py-1 text-right font-medium">Qty</th>
@@ -193,16 +193,16 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
                 ))}
               </tbody>
             </table>
-            {doc.idemKey ? <p className="mt-2 break-all text-[11px] text-muted-foreground">Idempotency key: {doc.idemKey}</p> : null}
+            {doc.idemKey ? <p className="mt-2 break-all text-xs text-muted-foreground">Idempotency key: {doc.idemKey}</p> : null}
           </Section>
 
           <Section title={`Payments · ${doc.payments.length}`}>
             {doc.payments.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No payment recorded.</p>
+              <p className="text-sm text-muted-foreground">No payment recorded.</p>
             ) : (
               <ul className="space-y-1">
                 {doc.payments.map((p) => (
-                  <li key={p.id} className="flex justify-between text-xs tabular-nums">
+                  <li key={p.id} className="flex justify-between text-sm tabular-nums">
                     <span className="text-muted-foreground">{fmtDate(p.date)} · {p.method} · {p.reference}</span>
                     <span>{money(p.amount)}</span>
                   </li>
@@ -215,7 +215,7 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
             <Section title="Linked credit / debit memos">
               <ul className="space-y-1">
                 {memos.map((m) => (
-                  <li key={m.id} className="flex justify-between gap-3 text-xs tabular-nums">
+                  <li key={m.id} className="flex justify-between gap-3 text-sm tabular-nums">
                     <span className="min-w-0 truncate text-muted-foreground">{m.number} · {m.kind} · {m.reason}</span>
                     <span>{m.kind === "credit" ? "−" : "+"}{money(m.amount)}</span>
                   </li>
@@ -226,9 +226,9 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
 
           <Section title="Ledger (conceptual double entry)">
             {journal.length === 0 ? (
-              <p className="text-xs text-muted-foreground">Nothing is posted until the document is {ar ? "issued" : "approved"}.</p>
+              <p className="text-sm text-muted-foreground">Nothing is posted until the document is {ar ? "issued" : "approved"}.</p>
             ) : (
-              <table className="w-full text-xs tabular-nums">
+              <table className="w-full text-sm tabular-nums">
                 <tbody>
                   {journal.flatMap((j) =>
                     j.lines.map((l, i) => (
@@ -247,19 +247,19 @@ export function DocDrawer({ docId, onClose }: { docId: string | undefined; onClo
           <Section title="Audit trail">
             <ul className="space-y-1.5">
               {[...doc.audit].reverse().map((a, i) => (
-                <li key={i} className="text-xs">
-                  <span className="text-[11px] text-muted-foreground">{a.at} · {a.by}</span>
+                <li key={i} className="text-sm">
+                  <span className="text-xs text-muted-foreground">{a.at} · {a.by}</span>
                   <br />
                   {a.text}
                 </li>
               ))}
             </ul>
-            {doc.voidReason ? <p className="mt-2 text-xs text-muted-foreground">Void reason: {doc.voidReason}</p> : null}
+            {doc.voidReason ? <p className="mt-2 text-sm text-muted-foreground">Void reason: {doc.voidReason}</p> : null}
           </Section>
         </div>
 
         <div className="border-t border-border px-5 py-3">
-          {off ? <p className="mb-2 text-[11px] text-muted-foreground">{can.reason}.</p> : null}
+          {off ? <p className="mb-2 text-xs text-muted-foreground">{can.reason}.</p> : null}
           <div className="flex flex-wrap gap-2">
             {doc.status === "draft" ? (
               <Button size="sm" disabled={off} onClick={() => { actions.submitForReview(doc.id); toast.success(`${doc.number} submitted for review`); }}>
@@ -318,7 +318,7 @@ export function PaymentDialog({ doc, onClose }: { doc: Doc; onClose: () => void 
       <DialogContent className="max-w-md border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">Record payment · {doc.number}</DialogTitle>
-          <DialogDescription className="text-xs">A bookkeeping simulation. No money is moved and no bank is contacted.</DialogDescription>
+          <DialogDescription className="text-sm">A bookkeeping simulation. No money is moved and no bank is contacted.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <Field label={`Amount (${doc.currency})`} error={errAmount}>
@@ -334,7 +334,7 @@ export function PaymentDialog({ doc, onClose }: { doc: Doc; onClose: () => void 
             <input className={inputCls} value={reference} maxLength={40} onChange={(e) => setReference(e.target.value)} />
           </Field>
         </div>
-        <div className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-xs">
+        <div className="flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-sm">
           <span className="text-muted-foreground">Balance after this payment</span>
           <span className="font-semibold tabular-nums">{fmtMoney(Math.max(remaining, 0), doc.currency)} {remaining <= 0.004 ? "· Paid" : "· Partially paid"}</span>
         </div>
@@ -371,12 +371,12 @@ function VoidDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
       <DialogContent className="max-w-md border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">Void review · {doc.number}</DialogTitle>
-          <DialogDescription className="text-xs">Voiding is only possible through review, with a reason. The document stays in the audit trail and its period can be generated again.</DialogDescription>
+          <DialogDescription className="text-sm">Voiding is only possible through review, with a reason. The document stays in the audit trail and its period can be generated again.</DialogDescription>
         </DialogHeader>
         <Field label="Reason for voiding" hint="At least 10 characters.">
           <textarea className={`${inputCls} h-20 py-1.5`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
         </Field>
-        <label className="flex items-center gap-2 text-xs">
+        <label className="flex items-center gap-2 text-sm">
           <Checkbox checked={checked} onCheckedChange={(v) => setChecked(v === true)} /> I reviewed this document and confirm it should be voided.
         </label>
         <DialogFooter>
@@ -402,7 +402,7 @@ export function PrintDialog({ doc, onClose }: { doc: Doc; onClose: () => void })
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">PDF / print preview · {doc.number}</DialogTitle>
-          <DialogDescription className="text-xs">Preview only. Nothing is sent to the {ar ? "buyer" : "publisher"}.</DialogDescription>
+          <DialogDescription className="text-sm">Preview only. Nothing is sent to the {ar ? "buyer" : "publisher"}.</DialogDescription>
         </DialogHeader>
         <div className="print-sheet relative overflow-hidden rounded-md bg-paper p-8 text-[12px] text-paper-foreground">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -423,7 +423,7 @@ export function PrintDialog({ doc, onClose }: { doc: Doc; onClose: () => void })
             </div>
             <div className="mt-6 grid grid-cols-2 gap-6">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-paper-muted">{ar ? "Bill to" : "Pay to"}</div>
+                <div className="text-[10px] font-semibold font-mono uppercase tracking-[0.1em] text-paper-muted">{ar ? "Bill to" : "Pay to"}</div>
                 <div className="font-medium">{partner?.legalName ?? doc.partnerId}</div>
                 <div className="text-paper-muted">{partner?.address}</div>
               </div>
@@ -436,7 +436,7 @@ export function PrintDialog({ doc, onClose }: { doc: Doc; onClose: () => void })
             </div>
             <table className="mt-6 w-full tabular-nums">
               <thead>
-                <tr className="border-b border-paper-border text-left text-[10px] uppercase tracking-wider text-paper-muted">
+                <tr className="border-b border-paper-border text-left text-[10px] font-mono uppercase tracking-[0.1em] text-paper-muted">
                   <th className="py-1.5 font-semibold">Description</th>
                   <th className="py-1.5 text-right font-semibold">Qty</th>
                   <th className="py-1.5 text-right font-semibold">Rate</th>
@@ -501,7 +501,7 @@ export function MemoDialog({ docId, side, onClose }: { docId?: string; side?: Si
       <DialogContent className="max-w-md border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">New credit / debit memo</DialogTitle>
-          <DialogDescription className="text-xs">A memo is always linked to its source document. The original stays unchanged.</DialogDescription>
+          <DialogDescription className="text-sm">A memo is always linked to its source document. The original stays unchanged.</DialogDescription>
         </DialogHeader>
         <Field label="Source document">
           <Pick
@@ -633,7 +633,7 @@ export function DocEditorDialog({ side, onClose, onCreated }: { side: Side; onCl
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">{ar ? "New invoice" : "New bill"} · manual draft</DialogTitle>
-          <DialogDescription className="text-xs">Saved as a draft in the demo ledger. Nothing is sent and no money moves.</DialogDescription>
+          <DialogDescription className="text-sm">Saved as a draft in the demo ledger. Nothing is sent and no money moves.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label={ar ? "Buyer" : "Publisher"} error={tried ? errors["partner"] : undefined}>
@@ -676,14 +676,14 @@ export function DocEditorDialog({ side, onClose, onCreated }: { side: Side; onCl
                 <input aria-label={`Line ${i + 1} description`} placeholder="Description" className={inputCls} value={l.description} maxLength={120} onChange={(e) => setLine(i, { description: e.target.value })} />
                 <input aria-label={`Line ${i + 1} quantity`} placeholder="Qty" inputMode="decimal" className={`${inputCls} text-right`} value={l.qty} onChange={(e) => setLine(i, { qty: e.target.value })} />
                 <input aria-label={`Line ${i + 1} rate`} placeholder="Rate" inputMode="decimal" className={`${inputCls} text-right`} value={l.rate} onChange={(e) => setLine(i, { rate: e.target.value })} />
-                <div className="flex h-8 items-center justify-end text-xs tabular-nums">{fmtMoney(Number.isFinite(parsed[i]?.amount ?? NaN) ? (parsed[i]?.amount ?? 0) : 0, currency)}</div>
+                <div className="flex h-8 items-center justify-end text-sm tabular-nums">{fmtMoney(Number.isFinite(parsed[i]?.amount ?? NaN) ? (parsed[i]?.amount ?? 0) : 0, currency)}</div>
                 <Button size="icon-xs" variant="ghost" className="mt-1" aria-label={`Remove line ${i + 1}`} disabled={lines.length === 1} onClick={() => setLines((ls) => ls.filter((_, j) => j !== i))}>
                   <Trash2 strokeWidth={1.5} />
                 </Button>
               </div>
             ))}
           </div>
-          {tried && errors["lines"] ? <p className="mt-1 text-[11px] text-destructive">{errors["lines"]}</p> : null}
+          {tried && errors["lines"] ? <p className="mt-1 text-xs text-destructive">{errors["lines"]}</p> : null}
           <Button size="xs" variant="outline" className="mt-2 border-border bg-transparent" onClick={() => setLines((ls) => [...ls, { item: "", description: "", qty: "1", rate: "" }])}>
             <Plus strokeWidth={1.5} /> Add line
           </Button>

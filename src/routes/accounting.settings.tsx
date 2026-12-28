@@ -68,7 +68,7 @@ function SettingsPage() {
   return (
     <div>
       <PageHeader title="Accounting Settings" subtitle="Configuration of the prototype. Changes are saved in this browser only." actions={<Pill tone={off ? "warning" : "success"}>{off ? "Read-only for this role" : "Admin · can edit"}</Pill>} />
-      <div className="grid gap-4 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="rounded-md border border-border bg-card p-2">
           <ul className="grid grid-cols-2 gap-0.5 lg:grid-cols-1">
             {SECTIONS.map((x) => (
@@ -77,7 +77,7 @@ function SettingsPage() {
                   type="button"
                   aria-current={section === x.id ? "page" : undefined}
                   onClick={() => void navigate({ to: ".", search: (prev) => ({ ...prev, tab: x.id }), replace: true })}
-                  className={cn("w-full rounded-md px-2.5 py-1.5 text-left text-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", section === x.id ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground")}
+                  className={cn("w-full rounded-md px-2.5 py-1.5 text-left text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", section === x.id ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground")}
                 >
                   {x.title}
                 </button>
@@ -100,7 +100,7 @@ function SettingsPage() {
                   <input type="date" disabled={off} className={inputCls} value={s.biweeklyAnchor} onChange={(e) => isValidDate(e.target.value) && actions.updateSettings({ biweeklyAnchor: e.target.value }, "Bi-weekly anchor changed")} />
                 </Field>
               </div>
-              <ul className="mt-4 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+              <ul className="mt-4 list-disc space-y-1 pl-4 text-sm text-muted-foreground">
                 <li>Weekly: Monday to Sunday. Bi-weekly: 14 days from the anchor. Twice monthly: 1–15 and 16–month end. Monthly: first to last day.</li>
                 <li>Only closed periods are ready. Open periods are previewed but cannot be generated.</li>
                 <li>A period is skipped when a linked network's last sync does not cover its cutoff.</li>
@@ -120,9 +120,9 @@ function SettingsPage() {
               bodyClassName="p-0"
             >
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                       <th className="px-3 py-2 font-medium">Template</th>
                       <th className="px-3 py-2 font-medium">Billing frequency</th>
                       <th className="px-3 py-2 font-medium">Net days</th>
@@ -143,7 +143,7 @@ function SettingsPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">Templates only prefill the terms editor on a profile. Editing a template does not change any partner.</p>
+              <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">Templates only prefill the terms editor on a profile. Editing a template does not change any partner.</p>
             </Panel>
           ) : null}
 
@@ -160,9 +160,9 @@ function SettingsPage() {
               bodyClassName="p-0"
             >
               <div className="overflow-x-auto">
-                <table className="w-full text-xs">
+                <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-border text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b border-border text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                       {cols.map((c) => <th key={c} className="px-3 py-2 font-medium">{c}</th>)}
                       {list.grow ? <th className="px-3 py-2" /> : null}
                     </tr>
@@ -192,7 +192,7 @@ function SettingsPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="border-t border-border px-4 py-2 text-[11px] text-muted-foreground">
+              <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
                 {list.note}
                 {list.key === "sequences" ? ` Next numbers: INV-${state.seq.inv}, BILL-${String(state.seq.bill).padStart(4, "0")}, CM-${String(state.seq.memo).padStart(4, "0")}, JE-${String(state.seq.je).padStart(4, "0")}.` : ""}
               </p>
@@ -201,9 +201,9 @@ function SettingsPage() {
 
           {section === "roles" ? (
             <Panel title="Roles & permissions" bodyClassName="p-0">
-              <table className="w-full text-xs">
+              <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                  <tr className="border-b border-border text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                     <th className="px-4 py-2 font-medium">Capability</th>
                     <th className="px-3 py-2 font-medium">Admin</th>
                     <th className="px-3 py-2 font-medium">Finance review</th>

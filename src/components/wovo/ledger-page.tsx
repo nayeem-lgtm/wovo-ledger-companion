@@ -1,4 +1,4 @@
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { CalendarClock, ChevronRight, CircleCheck, ClipboardCheck, FileText, ListChecks, Plus, Receipt, Search, TriangleAlert } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -112,8 +112,8 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
   const partnerCell = (p: Partner | undefined, fallback: string) =>
     p ? (
       <div>
-        <PartnerLink id={p.id} kind={p.kind} className="font-medium">{p.name}</PartnerLink>
-        <div className="whitespace-nowrap text-[11px] text-muted-foreground">{staffName(managerOf(p))}</div>
+        <PartnerLink id={p.id} kind={p.kind} className="whitespace-nowrap font-medium">{p.name}</PartnerLink>
+        <div className="whitespace-nowrap text-xs text-muted-foreground">{staffName(managerOf(p))}</div>
       </div>
     ) : (
       fallback
@@ -121,7 +121,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
   const dueCell = (due: string | null, sub: string) => (
     <div className="whitespace-nowrap">
       <div className="tabular-nums">{fmtDate(due)}</div>
-      <div className="text-[11px] text-muted-foreground">{sub}</div>
+      <div className="text-xs text-muted-foreground">{sub}</div>
     </div>
   );
 
@@ -132,7 +132,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
         { key: "source", header: "Source revenue", align: "right", sort: (r) => r.doc.sourceAmount, cell: (r) => money(r.doc.sourceAmount, r.doc.currency) },
         { key: "adj", header: "Discounts / credits", align: "right", sort: (r) => r.doc.adjustments - r.doc.discount + r.view.memoNet, cell: (r) => money(r.doc.adjustments - r.doc.discount + r.view.memoNet, r.doc.currency) },
         { key: "total", header: "Total", align: "right", sort: (r) => r.doc.total, cell: (r) => <span className="font-medium">{money(r.doc.total, r.doc.currency)}</span> },
-        { key: "number", header: "Invoice · date", sort: (r) => r.doc.issueDate + r.doc.number, cell: (r) => <div className="whitespace-nowrap"><div className="font-medium">{r.doc.number}</div><div className="text-[11px] text-muted-foreground">{fmtDate(r.doc.issueDate)}</div></div> },
+        { key: "number", header: "Invoice · date", sort: (r) => r.doc.issueDate + r.doc.number, cell: (r) => <div className="whitespace-nowrap"><div className="font-medium">{r.doc.number}</div><div className="text-xs text-muted-foreground">{fmtDate(r.doc.issueDate)}</div></div> },
         { key: "due", header: "Due · terms", sort: (r) => r.doc.dueDate, cell: (r) => dueCell(r.doc.dueDate, r.doc.termsLabel) },
         { key: "status", header: "Status", sort: (r) => r.view.label, cell: (r) => <DocStatus view={r.view} /> },
         { key: "balance", header: "Balance due", align: "right", sort: (r) => r.view.balance, cell: (r) => money(r.view.balance, r.doc.currency) },
@@ -159,7 +159,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
     { key: "held", header: "Held", align: "right", sort: (r) => r.held, cell: (r) => <span className={r.held > 0 ? "text-warning" : ""}>{money(r.held, r.currency)}</span> },
     { key: "net", header: ar ? "Invoice total" : "Payable", align: "right", sort: (r) => r.total, cell: (r) => <span className="font-medium">{money(r.total, r.currency)}</span> },
     { key: "due", header: "Due · term", sort: (r) => r.due ?? "", cell: (r) => (r.terms ? dueCell(r.due, `${r.termsLabel} · issue ${fmtShort(r.issue)}`) : <NeedsTerms />) },
-    { key: "status", header: "Status", sort: (r) => r.status, cell: (r) => (<div><PreviewStatus row={r} />{r.reason ? <div className="mt-0.5 max-w-[150px] text-[11px] text-muted-foreground">{r.reason}</div> : null}</div>) },
+    { key: "status", header: "Status", sort: (r) => r.status, cell: (r) => (<div><PreviewStatus row={r} />{r.reason ? <div className="mt-0.5 max-w-[150px] text-xs text-muted-foreground">{r.reason}</div> : null}</div>) },
     {
       key: "act",
       header: "",
@@ -197,16 +197,17 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
           </>
         }
       />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <Kpi label={ar ? "Draft / pending review" : "Pending payouts"} value={fmtMoney(kpi.pending)} sub={`${kpi.pendingN} document(s) awaiting review`} {...(kpi.pendingN ? { tone: "warning" as const } : {})} />
-        <Kpi label={ar ? "Issued · outstanding" : "Approved · unpaid"} value={fmtMoney(kpi.open)} sub="Open balance, USD equivalent" />
-        <Kpi label="Due soon" value={fmtMoney(kpi.soon)} sub="Due in the next 7 days" />
-        <Kpi label={ar ? "Overdue" : "Overdue / held"} value={fmtMoney(kpi.overdue)} sub={ar ? "Balance past its due date" : `${fmtMoney(kpi.held)} skipped on compliance hold`} {...(kpi.overdue > 0 ? { tone: "danger" as const } : {})} />
-        <Kpi label={ar ? "Collected · 30d" : "Paid · 30d"} value={fmtMoney(kpi.paid)} sub="Simulated payments" tone="success" />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Kpi icon={ClipboardCheck} label={ar ? "Draft / pending review" : "Pending payouts"} value={fmtMoney(kpi.pending)} sub={`${kpi.pendingN} document(s) awaiting review`} {...(kpi.pendingN ? { tone: "warning" as const } : {})} />
+        <Kpi icon={ar ? FileText : Receipt} label={ar ? "Issued · outstanding" : "Approved · unpaid"} value={fmtMoney(kpi.open)} sub="Open balance, USD equivalent" />
+        <Kpi icon={CalendarClock} label="Due soon" value={fmtMoney(kpi.soon)} sub="Due in the next 7 days" />
+        <Kpi icon={TriangleAlert} label={ar ? "Overdue" : "Overdue / held"} value={fmtMoney(kpi.overdue)} sub={ar ? "Balance past its due date" : `${fmtMoney(kpi.held)} skipped on compliance hold`} {...(kpi.overdue > 0 ? { tone: "danger" as const } : {})} />
+        <Kpi icon={CircleCheck} label={ar ? "Collected · 30d" : "Paid · 30d"} value={fmtMoney(kpi.paid)} sub="Simulated payments" tone="success" />
+        <Kpi icon={ListChecks} label="Ready to generate" value={String(schedule.filter((r) => r.status === "ready").length)} sub="Closed periods without a draft" />
       </div>
 
-      <Panel bodyClassName="p-0">
-        <div className="px-3 pt-1">
+      <div className="mb-4 space-y-4 rounded-lg border border-border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <TabBar
             value={tab}
             onChange={(v) => setSearch({ tab: v, status: undefined })}
@@ -216,12 +217,12 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
               { value: "partners", label: ar ? "Buyers" : "Publishers", count: partners.length },
             ]}
           />
-        </div>
-        <div className="grid grid-cols-2 gap-2 border-b border-border p-3 md:grid-cols-4 xl:grid-cols-[1.4fr_repeat(8,minmax(0,1fr))]">
-          <div className="relative col-span-2 md:col-span-1">
-            <Search className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted-foreground" strokeWidth={1.5} />
-            <input aria-label="Search" placeholder={`Search ${ar ? "buyer or invoice" : "publisher or bill"}`} className={`${inputCls} pl-7`} value={search.q ?? ""} onChange={(e) => setSearch({ q: e.target.value || undefined })} />
+          <div className="relative w-full md:w-[45%]">
+            <Search className="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground" strokeWidth={1.5} />
+            <input aria-label="Search" placeholder={`Search ${ar ? "buyer or invoice" : "publisher or bill"}`} className={`${inputCls} pl-9`} value={search.q ?? ""} onChange={(e) => setSearch({ q: e.target.value || undefined })} />
           </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Pick label="Status" value={statusOptions.some((o) => o.value === status) ? status : "all"} onChange={(v) => setSearch({ status: v === "all" ? undefined : v })} options={statusOptions} />
           <Pick label={ar ? "Owner" : "Manager"} value={manager} onChange={setManager} options={[{ value: "all", label: ar ? "All owners" : "All managers" }, ...STAFF.filter((s) => s.team === (ar ? "buyer" : "affiliate")).map((s) => ({ value: s.id, label: s.name }))]} />
           <Pick label="Partner" value={partnerId} onChange={setPartnerId} options={[{ value: "all", label: ar ? "All buyers" : "All publishers" }, ...partners.map((p) => ({ value: p.id, label: p.name }))]} />
@@ -231,6 +232,8 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
           <input type="date" aria-label="Due from" title="Due from" className={inputCls} value={from} onChange={(e) => setFrom(e.target.value)} />
           <input type="date" aria-label="Due to" title="Due to" className={inputCls} value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
+      </div>
+      <Panel bodyClassName="p-0">
         {tab === "schedule" ? <DataTable columns={scheduleColumns} rows={filteredSchedule} rowKey={(r) => r.key} /> : null}
         {tab === "docs" ? (
           <DataTable columns={docColumns} rows={filteredDocs} rowKey={(r) => r.doc.id} rowLabel={(r) => `Open ${r.doc.number}`} onRowClick={(r) => setSearch({ doc: r.doc.id })} initialSort={{ key: "due", dir: "desc" }} />

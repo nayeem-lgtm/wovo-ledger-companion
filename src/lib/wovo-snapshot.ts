@@ -52,10 +52,15 @@ export const SNAPSHOT = Object.freeze({
 /* ---------- Illustrative rows: entirely fictional ---------- */
 
 export const ILLUSTRATIVE_WEEKS = [62, 71, 66, 80, 74, 58, 45, 31]; // relative shape only, no values
-export const ILLUSTRATIVE_MIX = [
-  { name: "Inbound calls", revenue: 46, payout: 44, profit: 51 },
-  { name: "Transfers", revenue: 29, payout: 31, profit: 24 },
-  { name: "Lead generation", revenue: 25, payout: 25, profit: 25 },
+// Made-up split of the captured totals between the two traffic sources; the real split was not captured.
+export const ILLUSTRATIVE_NETWORK_SHARE = [
+  { name: "Callgrid", share: 0.62 },
+  { name: "Everflow", share: 0.38 },
+];
+// The captured 7d chart showed a line from W52 down to zero at W53; W52 is drawn at the captured 7d total.
+export const WEEKLY_7D_SHAPE = [
+  { w: "W52", v: 14.7 },
+  { w: "W53", v: 0 },
 ];
 export const ILLUSTRATIVE_VERTICALS = [
   { name: "Insurance", share: 31 },

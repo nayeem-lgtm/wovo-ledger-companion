@@ -64,7 +64,7 @@ function Bank() {
           </Button>
         }
       />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {accounts.map((a) => (
           <Kpi key={a["name"]} label={a["name"] ?? ""} value={`${a["bank"]} ${a["number"]}`} sub={`${a["currency"]} · fictional account`} />
         ))}
@@ -72,7 +72,7 @@ function Bank() {
         <Kpi label="Matched lines" value={String(matched.length)} tone="success" />
       </div>
       <Panel bodyClassName="p-0">
-        <div className="px-3 pt-1">
+        <div className="px-4 pt-4">
           <TabBar value={tab} onChange={setTab} tabs={[{ value: "unmatched", label: "Unmatched", count: unmatched.length }, { value: "matched", label: "Matched", count: matched.length }]} />
         </div>
         <DataTable columns={cols} rows={tab === "unmatched" ? unmatched : matched} rowKey={(b) => b.id} empty={tab === "unmatched" ? "Every bank line is reconciled." : "No matched lines yet."} initialSort={{ key: "date", dir: "desc" }} />
@@ -103,14 +103,14 @@ function MatchDialog({ txn, onClose }: { txn: BankTxn; onClose: () => void }) {
       <DialogContent className="max-w-xl border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">Review bank line</DialogTitle>
-          <DialogDescription className="text-xs">{fmtDate(txn.date)} · {txn.description} · {fmtMoney(txn.amount, txn.currency)}</DialogDescription>
+          <DialogDescription className="text-sm">{fmtDate(txn.date)} · {txn.description} · {fmtMoney(txn.amount, txn.currency)}</DialogDescription>
         </DialogHeader>
         <div>
-          <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Recorded payments without a bank line</div>
-          {candidates.length === 0 ? <p className="text-xs text-muted-foreground">No recorded payment fits this line. Categorize it instead.</p> : null}
+          <div className="mb-1.5 text-[10px] font-medium font-mono uppercase tracking-[0.1em] text-muted-foreground">Recorded payments without a bank line</div>
+          {candidates.length === 0 ? <p className="text-sm text-muted-foreground">No recorded payment fits this line. Categorize it instead.</p> : null}
           <ul>
             {candidates.slice(0, 6).map((c) => (
-              <li key={c.paymentId} className="flex items-center justify-between gap-2 border-b border-border/60 py-1.5 text-xs last:border-0">
+              <li key={c.paymentId} className="flex items-center justify-between gap-2 border-b border-border/60 py-1.5 text-sm last:border-0">
                 <span className="min-w-0">
                   <span className="font-medium">{c.number}</span> <span className="text-muted-foreground">· {c.partner} · {fmtDate(c.date)}</span>
                   {c.exact ? <Pill tone="success" className="ml-1.5">Exact amount</Pill> : null}

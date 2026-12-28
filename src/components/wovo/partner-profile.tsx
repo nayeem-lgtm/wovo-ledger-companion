@@ -21,7 +21,7 @@ export function Metrics({ partner }: { partner: Partner }) {
   const isPub = partner.kind === "publisher";
   const total = isPub ? partner.revenueTotal + s.revenue : null;
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <Kpi label="Revenue / 30d" value={fmtMoney(s.revenue)} />
       <Kpi label={isPub ? "Payout / 30d" : "Publisher cost / 30d"} value={fmtMoney(s.payout)} />
       <Kpi label="Profit / 30d" value={fmtMoney(s.profit)} tone="success" />
@@ -48,7 +48,7 @@ export function LinkedNetworks({ partner }: { partner: Partner }) {
     <Panel title="Linked networks">
       <ul className="space-y-2">
         {partner.networks.map((n) => (
-          <li key={n.network} className="flex items-center justify-between gap-2 text-xs">
+          <li key={n.network} className="flex items-center justify-between gap-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">
               <Link2 className="size-3.5 shrink-0 text-muted-foreground" strokeWidth={1.5} />
               <span className="font-medium">{NETWORKS[n.network].name}</span>
@@ -100,8 +100,8 @@ export function NotesPanel({ partner, embedded }: { partner: Partner; embedded?:
       {timeline.length === 0 ? <Empty>No notes yet.</Empty> : null}
       <ul className="mt-3 space-y-2.5">
         {timeline.map((n, i) => (
-          <li key={i} className="border-l border-border pl-3 text-xs">
-            <div className="text-[11px] text-muted-foreground">{n.at} · {n.by} · {n.kind}</div>
+          <li key={i} className="border-l border-border pl-3 text-sm">
+            <div className="text-xs text-muted-foreground">{n.at} · {n.by} · {n.kind}</div>
             {n.text}
           </li>
         ))}
@@ -140,7 +140,7 @@ export function FinanceTab({ partner }: { partner: Partner }) {
           {!partner.terms || !cycle ? (
             <div className="space-y-1.5">
               <NeedsTerms />
-              <p className="text-xs text-muted-foreground">No cycle can be calculated. Generation is skipped until payment terms are set on this profile.</p>
+              <p className="text-sm text-muted-foreground">No cycle can be calculated. Generation is skipped until payment terms are set on this profile.</p>
             </div>
           ) : (
             <>
@@ -167,9 +167,9 @@ export function FinanceTab({ partner }: { partner: Partner }) {
           <div className={`${labelCls} mb-1`}>Periods not yet generated</div>
           <ul>
             {queue.map((r) => (
-              <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-1.5 text-xs last:border-0">
+              <li key={r.key} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-1.5 text-sm last:border-0">
                 <span className="tabular-nums">{fmtRange(r.start, r.end)} · {fmtMoney(r.total, r.currency)}</span>
-                <span className="flex items-center gap-2"><span className="text-[11px] text-muted-foreground">{r.reason}</span><PreviewStatus row={r} /></span>
+                <span className="flex items-center gap-2"><span className="text-xs text-muted-foreground">{r.reason}</span><PreviewStatus row={r} /></span>
               </li>
             ))}
           </ul>
@@ -180,7 +180,7 @@ export function FinanceTab({ partner }: { partner: Partner }) {
         <div className={`${labelCls} mb-1`}>{isPub ? "Generated payout history" : "Invoice history"}</div>
         {docs.length === 0 ? <Empty>No documents have been generated for this profile.</Empty> : null}
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <tbody>
               {docs.map(({ doc, view }) => (
                 <tr key={doc.id} className="border-b border-border/60 last:border-0">
@@ -201,7 +201,7 @@ export function FinanceTab({ partner }: { partner: Partner }) {
         <div className={`${labelCls} mb-1`}>Ledger · {isPub ? "accounts payable" : "accounts receivable"}</div>
         {ledger.length === 0 ? <Empty>No posted entries yet.</Empty> : null}
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-sm tabular-nums">
             <tbody>
               {ledger.map((r, i) => (
                 <tr key={i} className="border-b border-border/60 last:border-0">

@@ -73,7 +73,7 @@ export function TermsCard({ partner }: { partner: Partner }) {
       {!t ? (
         <div className="space-y-2">
           <NeedsTerms />
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             No billing cycle or net days are configured. {isPub ? "Bill" : "Invoice"} generation is skipped for this {isPub ? "publisher" : "buyer"} until terms are set.
           </p>
         </div>
@@ -100,7 +100,7 @@ export function TermsCard({ partner }: { partner: Partner }) {
               <KV k="Credit limit">{fmtMoney(partner.creditLimit, t.currency)}</KV>
             </>
           )}
-          {partner.kind === "publisher" && partner.exceptionNotes ? <p className="mt-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-[11px] text-destructive">{partner.exceptionNotes}</p> : null}
+          {partner.kind === "publisher" && partner.exceptionNotes ? <p className="mt-1.5 rounded-md border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive">{partner.exceptionNotes}</p> : null}
           {cycle ? (
             <div className="mt-2 border-t border-border pt-2">
               <KV k="Next closing date">{fmtDate(cycle.period.close)}</KV>
@@ -116,10 +116,10 @@ export function TermsCard({ partner }: { partner: Partner }) {
       )}
       {partner.termsAudit.length ? (
         <details className="mt-2 border-t border-border pt-2">
-          <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">Terms audit log · {partner.termsAudit.length}</summary>
+          <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">Terms audit log · {partner.termsAudit.length}</summary>
           <ul className="mt-1.5 space-y-1.5">
             {[...partner.termsAudit].reverse().map((a, i) => (
-              <li key={i} className="text-[11px]">
+              <li key={i} className="text-xs">
                 <span className="text-muted-foreground">{a.at} · {a.by}</span>
                 <br />
                 {a.text}
@@ -203,7 +203,7 @@ export function TermsDialog({ partner, onClose }: { partner: Partner; onClose: (
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card p-0">
         <DialogHeader className="border-b border-border px-5 py-4">
           <DialogTitle className="text-base">Payment terms · {partner.name}</DialogTitle>
-          <DialogDescription className="text-xs">One record for this {partner.kind}. Accounting views read the same terms.</DialogDescription>
+          <DialogDescription className="text-sm">One record for this {partner.kind}. Accounting views read the same terms.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-5 px-5 py-4 md:grid-cols-2">
           <div className="space-y-3">
@@ -255,8 +255,8 @@ export function TermsDialog({ partner, onClose }: { partner: Partner; onClose: (
                 </div>
                 <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
                   <div>
-                    <div className="text-xs font-medium">Compliance hold</div>
-                    <div className="text-[11px] text-muted-foreground">Held publishers are skipped by bill generation.</div>
+                    <div className="text-sm font-medium">Compliance hold</div>
+                    <div className="text-xs text-muted-foreground">Held publishers are skipped by bill generation.</div>
                   </div>
                   <Switch checked={hold} onCheckedChange={setHold} aria-label="Compliance hold" />
                 </div>
@@ -281,11 +281,11 @@ export function TermsDialog({ partner, onClose }: { partner: Partner; onClose: (
                 <CalendarDays className="size-3.5" strokeWidth={1.5} /> Live preview · next periods
               </div>
               {preview.length === 0 ? (
-                <p className="text-xs text-muted-foreground">Fix the highlighted fields to see the dates.</p>
+                <p className="text-sm text-muted-foreground">Fix the highlighted fields to see the dates.</p>
               ) : (
-                <table className="w-full text-xs tabular-nums">
+                <table className="w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="text-left text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                       <th className="py-1 font-medium">Service period</th>
                       <th className="py-1 font-medium">Issue</th>
                       <th className="py-1 font-medium">Due</th>
@@ -304,7 +304,7 @@ export function TermsDialog({ partner, onClose }: { partner: Partner; onClose: (
               )}
             </div>
             {first ? (
-              <div className="rounded-md border border-border p-3 text-xs leading-relaxed">
+              <div className="rounded-md border border-border p-3 text-sm leading-relaxed">
                 <div className={`${labelCls} mb-1.5`}>Proof for the first period</div>
                 <div className="space-y-1.5">
                   <TermsProof period={first} timezone={state.settings.timezone} cutoffHour={state.settings.cutoffHour} />

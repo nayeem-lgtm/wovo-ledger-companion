@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronsUpDown, HelpCircle } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronsUpDown, HelpCircle, type LucideIcon } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -7,15 +7,16 @@ import { cn } from "@/lib/utils";
 import type { DocView } from "@/lib/acct/engine";
 
 export const inputCls =
-  "h-8 w-full rounded-md border border-border bg-input px-2.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50";
-export const labelCls = "text-[10px] font-medium uppercase tracking-wider text-muted-foreground";
+  "h-9 w-full rounded-md border border-border bg-input px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50";
+export const labelCls = "font-mono text-[10px] font-medium uppercase leading-4 tracking-[1.5px] text-muted-foreground";
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+export function PageHeader({ eyebrow = "Accounting", title, subtitle, actions }: { eyebrow?: string; title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-xl font-semibold leading-7 tracking-tight">{title}</h1>
-        {subtitle ? <p className="mt-0.5 text-xs text-muted-foreground">{subtitle}</p> : null}
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 flex-1 basis-72">
+        <div className={labelCls}>{eyebrow}</div>
+        <h1 className="mt-1 text-2xl font-semibold leading-8 tracking-[-0.6px]">{title}</h1>
+        {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -24,26 +25,36 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function Panel({
   title,
+  subtitle,
+  icon,
   action,
   children,
   className,
   bodyClassName,
 }: {
   title?: ReactNode;
+  subtitle?: ReactNode;
+  icon?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn("min-w-0 rounded-md border border-border bg-card shadow-panel", className)}>
+    <section className={cn("min-w-0 rounded-lg border border-border bg-card", className)}>
       {title ? (
-        <header className="flex min-h-10 items-center justify-between gap-2 border-b border-border px-4 py-2">
-          <h2 className="truncate text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h2>
-          {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
+        <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border px-5 py-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {icon}
+            <div className="min-w-0">
+              <h2 className="truncate text-sm font-medium leading-5">{title}</h2>
+              {subtitle ? <p className="truncate text-xs text-muted-foreground">{subtitle}</p> : null}
+            </div>
+          </div>
+          {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
         </header>
       ) : null}
-      <div className={cn("p-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -53,14 +64,53 @@ const toneCls: Record<Tone, string> = {
   neutral: "border-border bg-muted text-muted-foreground",
   success: "border-primary/30 bg-primary/10 text-primary",
   warning: "border-warning/30 bg-warning/10 text-warning",
-  danger: "border-destructive/40 bg-destructive/10 text-destructive",
+  danger: "border-destructive/30 bg-destructive/10 text-destructive",
   info: "border-info/30 bg-info/10 text-info",
 };
-export function Pill({ tone = "neutral", children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
+export function Pill({ tone = "neutral", children, className, dot = true }: { tone?: Tone; children: ReactNode; className?: string; dot?: boolean }) {
   return (
-    <span className={cn("inline-flex h-5 items-center whitespace-nowrap rounded-full border px-2 text-[10px] font-medium", toneCls[tone], className)}>
+    <span className={cn("inline-flex h-5 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 font-mono text-[10px] font-medium uppercase tracking-[0.5px]", toneCls[tone], className)}>
+      {dot ? <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" /> : null}
       {children}
     </span>
+  );
+}
+
+const TIER_CODE: Record<string, string> = { Platinum: "S", Gold: "A", Silver: "B", Bronze: "3" };
+/** Wovo shows tiers as square "TIER S / TIER A / TIER 3" tags. Display only: the stored tier is unchanged. */
+export function TierTag({ tier }: { tier: string }) {
+  const code = TIER_CODE[tier] ?? tier;
+  return (
+    <span
+      title={`${tier} tier`}
+      className={cn(
+        "inline-flex h-5 items-center whitespace-nowrap rounded-sm border px-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.5px]",
+        code === "S" ? "border-primary/30 bg-primary/10 text-primary" : code === "A" ? "border-info/30 bg-info/10 text-info" : "border-border bg-muted text-muted-foreground",
+      )}
+    >
+      Tier {code}
+    </span>
+  );
+}
+
+export function Segmented<T extends string>({ value, onChange, options, label, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[]; label: string; className?: string }) {
+  return (
+    <div role="group" aria-label={label} className={cn("inline-flex max-w-full flex-wrap items-center rounded-md border border-border bg-muted p-0.5", className)}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cn(
+            "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1 text-xs leading-4 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
+            value === o.value ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -86,18 +136,23 @@ export function Kpi({
   value,
   sub,
   tone,
+  icon: Icon,
 }: {
   label: string;
   value: ReactNode;
   sub?: ReactNode;
   tone?: "danger" | "warning" | "success";
+  icon?: LucideIcon;
 }) {
   return (
-    <div className="min-w-0 rounded-md border border-border bg-card px-3.5 py-3 shadow-panel">
-      <div className={labelCls}>{label}</div>
+    <div className="min-w-0 rounded-lg border border-border bg-card px-5 pb-[17px] pt-5">
+      <div className="flex h-4 items-center justify-between gap-2">
+        <div className={cn(labelCls, "truncate")}>{label}</div>
+        {Icon ? <Icon className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" /> : null}
+      </div>
       <div
         className={cn(
-          "mt-1 truncate text-lg font-semibold tabular-nums",
+          "mt-3 truncate font-mono text-2xl font-semibold leading-8 tracking-[-0.24px]",
           tone === "danger" && "text-destructive",
           tone === "warning" && "text-warning",
           tone === "success" && "text-primary",
@@ -105,7 +160,7 @@ export function Kpi({
       >
         {value}
       </div>
-      {sub ? <div className="mt-0.5 truncate text-[11px] text-muted-foreground">{sub}</div> : null}
+      <div className="mt-[11px] h-4 truncate text-xs leading-4 text-muted-foreground">{sub}</div>
     </div>
   );
 }
@@ -115,7 +170,7 @@ export function Field({ label, children, hint, error, className }: { label: stri
     <label className={cn("block min-w-0", className)}>
       <span className={cn(labelCls, "mb-1 block")}>{label}</span>
       {children}
-      {error ? <span className="mt-1 block text-[11px] text-destructive">{error}</span> : hint ? <span className="mt-1 block text-[11px] text-muted-foreground">{hint}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-destructive">{error}</span> : hint ? <span className="mt-1 block text-xs text-muted-foreground">{hint}</span> : null}
     </label>
   );
 }
@@ -137,12 +192,12 @@ export function Pick({
 }) {
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled ?? false}>
-      <SelectTrigger aria-label={label} className={cn("h-8 w-full gap-1 border-border bg-input px-2.5 text-xs shadow-none", className)}>
+      <SelectTrigger aria-label={label} className={cn("h-9 w-full gap-1 border-border bg-input px-3 text-sm shadow-none", className)}>
         <SelectValue>{options.find((o) => o.value === value)?.label ?? ""}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {options.map((o) => (
-          <SelectItem key={o.value} value={o.value} className="text-xs">
+          <SelectItem key={o.value} value={o.value} className="text-sm">
             {o.label}
           </SelectItem>
         ))}
@@ -159,8 +214,8 @@ export function Help({ title, children }: { title: string; children: ReactNode }
           <HelpCircle className="size-3.5" strokeWidth={1.5} />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80 border-border p-3 text-xs leading-relaxed">
-        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</div>
+      <PopoverContent align="end" className="w-80 border-border p-4 text-sm">
+        <div className={cn(labelCls, "mb-1.5")}>{title}</div>
         <div className="space-y-1.5">{children}</div>
       </PopoverContent>
     </Popover>
@@ -168,12 +223,12 @@ export function Help({ title, children }: { title: string; children: ReactNode }
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="px-4 py-8 text-center text-xs text-muted-foreground">{children}</div>;
+  return <div className="px-5 py-10 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 export function KV({ k, children }: { k: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1 text-xs">
+    <div className="flex items-baseline justify-between gap-3 py-1 text-sm">
       <span className="shrink-0 text-muted-foreground">{k}</span>
       <span className="min-w-0 text-right tabular-nums">{children}</span>
     </div>
@@ -224,7 +279,7 @@ export function DataTable<T>({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-xs">
+      <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-border">
             {columns.map((c) => {
@@ -234,13 +289,13 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   aria-sort={active ? (sort?.dir === "asc" ? "ascending" : "descending") : undefined}
-                  className={cn("whitespace-nowrap px-2 py-2 text-left text-[10px] font-medium uppercase tracking-wider text-muted-foreground first:pl-4 last:pr-4", c.align === "right" && "text-right")}
+                  className={cn("whitespace-nowrap bg-card px-3 py-2 text-left font-mono text-[10px] font-medium uppercase tracking-[1px] text-muted-foreground first:sticky first:left-0 first:z-[1] first:pl-5 last:pr-5", c.align === "right" && "text-right")}
                 >
                   {c.sort ? (
                     <button
                       type="button"
                       onClick={() => setSort(active && sort?.dir === "asc" ? { key: c.key, dir: "desc" } : { key: c.key, dir: "asc" })}
-                      className={cn("inline-flex items-center gap-1 uppercase tracking-wider hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", active && "text-foreground")}
+                      className={cn("inline-flex items-center gap-1 uppercase tracking-[1px] hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", active && "text-foreground")}
                     >
                       {c.header}
                       {active ? sort?.dir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" /> : <ChevronsUpDown className="size-3 opacity-50" />}
@@ -271,10 +326,10 @@ export function DataTable<T>({
                     },
                   }
                 : {})}
-              className={cn("border-b border-border/60 last:border-0", onRowClick && "cursor-pointer hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-hidden")}
+              className={cn("group border-b border-border last:border-0 hover:bg-muted", onRowClick && "cursor-pointer focus-visible:bg-muted focus-visible:outline-hidden")}
             >
               {columns.map((c) => (
-                <td key={c.key} className={cn("px-2 py-2 align-middle first:pl-4 last:pr-4", c.align === "right" && "text-right tabular-nums", c.className)}>
+                <td key={c.key} className={cn("px-3 py-3 align-middle first:sticky first:left-0 first:z-[1] first:bg-card first:pl-5 last:pr-5 group-hover:first:bg-muted group-focus-visible:first:bg-muted", c.align === "right" && "whitespace-nowrap text-right tabular-nums", c.className)}>
                   {c.cell(row)}
                 </td>
               ))}
@@ -290,7 +345,7 @@ export function DataTable<T>({
 
 export function TabBar<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { value: T; label: string; count?: number }[] }) {
   return (
-    <div role="tablist" className="flex flex-wrap gap-1 border-b border-border">
+    <div role="tablist" className="inline-flex max-w-full flex-wrap items-center rounded-md border border-border bg-muted p-0.5">
       {tabs.map((t) => (
         <button
           key={t.value}
@@ -299,12 +354,12 @@ export function TabBar<T extends string>({ value, onChange, tabs }: { value: T; 
           aria-selected={value === t.value}
           onClick={() => onChange(t.value)}
           className={cn(
-            "-mb-px inline-flex h-9 items-center gap-1.5 border-b-2 px-3 text-xs font-medium focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
-            value === t.value ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+            "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm px-3 py-1 text-xs leading-4 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
+            value === t.value ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {t.label}
-          {t.count !== undefined ? <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground">{t.count}</span> : null}
+          {t.count !== undefined ? <span className="font-mono text-[10px] tabular-nums text-muted-foreground">{t.count}</span> : null}
         </button>
       ))}
     </div>
@@ -313,8 +368,8 @@ export function TabBar<T extends string>({ value, onChange, tabs }: { value: T; 
 
 export function DemoNote({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-[11px] text-warning">
-      <span className="rounded-sm border border-warning/40 px-1 text-[9px] font-semibold tracking-wider">DEMO</span>
+    <div className="flex items-start gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning">
+      <span className="rounded-sm border border-warning/40 px-1 font-mono text-[9px] font-semibold tracking-[1px]">DEMO</span>
       <span className="min-w-0">{children}</span>
     </div>
   );

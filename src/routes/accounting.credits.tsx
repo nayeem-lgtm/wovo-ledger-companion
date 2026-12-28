@@ -38,17 +38,17 @@ function Credits() {
         subtitle="Every memo is linked to its source document. Issued documents are never edited."
         actions={<Button size="sm" disabled={!can.edit} title={can.edit ? undefined : can.reason} onClick={() => setOpen(true)}><Plus strokeWidth={1.5} /> New memo</Button>}
       />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Memos" value={String(state.memos.length)} />
         <Kpi label="Credits · USD equiv." value={fmtMoney(sum("credit"))} />
         <Kpi label="Debits · USD equiv." value={fmtMoney(sum("debit"))} />
         <Kpi label="Adjustment reviews" value={String(review.length)} sub="Source changed after snapshot" {...(review.length ? { tone: "warning" as const } : {})} />
       </div>
       {review.length ? (
-        <Panel title="Adjustment review · source changed after generation" className="mb-4" bodyClassName="p-0">
+        <Panel title="Adjustment review · source changed after generation" className="mb-6" bodyClassName="p-0">
           <ul>
             {review.map((d) => (
-              <li key={d.id} className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-2 text-xs last:border-0">
+              <li key={d.id} className="flex items-center justify-between gap-2 border-b border-border/60 px-4 py-2 text-sm last:border-0">
                 <span><DocLink doc={d}>{d.number}</DocLink> <span className="text-muted-foreground">· {findPartner(state, d.partnerId)?.name} · snapshot preserved</span></span>
                 <span className="tabular-nums">{fmtMoney(sourceDrift(state, d), d.currency)}</span>
               </li>

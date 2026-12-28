@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleDollarSign, ClipboardCheck, FileText, HandCoins, Receipt, TrendingUp, TriangleAlert } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { RunPreviewButton } from "@/components/wovo/billing-preview";
@@ -23,9 +23,9 @@ const whole = (n: number, cur = "USD") => fmtMoney(Math.round(n), cur).replace(/
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "danger" | "warning" }) {
   return (
-    <div className="min-w-0 rounded-md border border-border bg-background px-3 py-2">
+    <div className="min-w-0 rounded-md border border-border bg-background px-3 py-2.5">
       <div className={labelCls}>{label}</div>
-      <div className={cn("mt-0.5 truncate text-sm font-semibold tabular-nums", tone === "danger" && "text-destructive", tone === "warning" && "text-warning")}>{value}</div>
+      <div className={cn("mt-1 truncate font-mono text-base font-semibold", tone === "danger" && "text-destructive", tone === "warning" && "text-warning")}>{value}</div>
     </div>
   );
 }
@@ -35,16 +35,16 @@ function DocList({ title, rows, empty }: { title: string; rows: { doc: Doc; view
   return (
     <div>
       <div className={`${labelCls} mb-1`}>{title}</div>
-      {rows.length === 0 ? <p className="py-2 text-xs text-muted-foreground">{empty}</p> : null}
+      {rows.length === 0 ? <p className="py-2 text-sm text-muted-foreground">{empty}</p> : null}
       <ul>
         {rows.map(({ doc, view }) => (
-          <li key={doc.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border/60 py-1.5 text-xs last:border-0">
+          <li key={doc.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-2.5 text-sm last:border-0">
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-1.5">
                 <DocLink doc={doc} className="shrink-0">{doc.number}</DocLink>
                 <span className="truncate text-muted-foreground">{findPartner(state, doc.partnerId)?.name}</span>
               </div>
-              <div className="text-[11px] text-muted-foreground">Due {fmtDate(doc.dueDate)}</div>
+              <div className="text-xs text-muted-foreground">Due {fmtDate(doc.dueDate)}</div>
             </div>
             <div className="min-w-0 text-right">
               <div className="tabular-nums">{fmtMoney(doc.status === "issued" ? view.balance : doc.total, doc.currency)}</div>
@@ -130,7 +130,7 @@ function Overview() {
   const issues = useMemo(() => exceptions(state), [state]);
 
   const viewAll = (to: "/accounting/payables" | "/accounting/receivables") => (
-    <Link to={to} search={{ tab: "docs" }} className="inline-flex items-center gap-1 rounded-sm text-[11px] text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
+    <Link to={to} search={{ tab: "docs" }} className="inline-flex items-center gap-1 rounded-sm text-xs text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
       View all <ArrowRight className="size-3" strokeWidth={1.5} />
     </Link>
   );
@@ -146,7 +146,7 @@ function Overview() {
               <Link
                 to="/accounting/aging"
                 search={{ tab: side === "AR" ? "ar" : "ap", bucket: r.bucket }}
-                className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-1 py-1 text-xs hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+                className="grid grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-accent/50 focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
               >
                 <span className="text-muted-foreground">{r.bucket === "Current" ? "Current" : `${r.bucket} d`}</span>
                 <span className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -162,12 +162,12 @@ function Overview() {
   };
 
   return (
-    <div className="mx-auto max-w-[1400px]">
+    <div>
       <PageHeader
-        title="Accounting overview"
+        title="Overview"
         subtitle={
           <>
-            As of {fmtDate(state.asOf)} · {fmtShort(win.from)} – {fmtDate(win.to)} · computed from the fictional demo ledger ·{" "}
+            Demo ledger · as of {fmtDate(state.asOf)} · {fmtShort(win.from)} – {fmtDate(win.to)} · fictional data ·{" "}
             <Link to="/module/$slug" params={{ slug: "affiliate-dashboard" }} className="rounded-sm text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
               Ops snapshot (Dec 28, not live)
             </Link>
@@ -183,42 +183,44 @@ function Overview() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-        <Kpi label="Revenue" value={whole(data.revenue, disp)} sub="Approved buyer revenue" />
-        <Kpi label="Publisher costs" value={whole(data.cost, disp)} sub="Approved payout" />
-        <Kpi label="Gross profit" value={whole(data.revenue - data.cost, disp)} sub={data.revenue > 0 ? `${(((data.revenue - data.cost) / data.revenue) * 100).toFixed(1)}% margin` : "No revenue in range"} tone="success" />
-        <Kpi label="Receivable" value={whole(data.receivable, disp)} sub="Issued, unpaid" />
-        <Kpi label="Payable" value={whole(data.payable, disp)} sub="Approved, unpaid" />
-        <Kpi label="Overdue" value={whole(data.overdueAR, disp)} sub={`AR · AP overdue ${whole(data.overdueAP, disp)}`} {...(data.overdueAR > 0 ? { tone: "danger" as const } : {})} />
-        <Kpi label="Pending review" value={String(data.pendingN)} sub={`${whole(data.pendingAmt, disp)} in drafts`} {...(data.pendingN ? { tone: "warning" as const } : {})} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi icon={CircleDollarSign} label="Revenue" value={whole(data.revenue, disp)} sub="Approved buyer revenue" />
+        <Kpi icon={HandCoins} label="Publisher costs" value={whole(data.cost, disp)} sub="Approved payout" />
+        <Kpi icon={TrendingUp} label="Gross profit" value={whole(data.revenue - data.cost, disp)} sub={data.revenue > 0 ? `${(((data.revenue - data.cost) / data.revenue) * 100).toFixed(1)}% margin` : "No revenue in range"} tone="success" />
+        <Kpi icon={ClipboardCheck} label="Pending review" value={String(data.pendingN)} sub={`${whole(data.pendingAmt, disp)} in drafts`} {...(data.pendingN ? { tone: "warning" as const } : {})} />
+      </div>
+      <div className="mb-6 mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Kpi icon={FileText} label="Receivable" value={whole(data.receivable, disp)} sub="Issued, unpaid" />
+        <Kpi icon={Receipt} label="Payable" value={whole(data.payable, disp)} sub="Approved, unpaid" />
+        <Kpi icon={TriangleAlert} label="Overdue" value={whole(data.overdueAR, disp)} sub={`AR · AP overdue ${whole(data.overdueAP, disp)}`} {...(data.overdueAR > 0 ? { tone: "danger" as const } : {})} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Publisher · Accounts Payable" action={viewAll("/accounting/payables")}>
-          <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Panel title="Publisher / Payables" subtitle="Payouts and bills owed to publishers" action={viewAll("/accounting/payables")}>
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Stat label="Due this week" value={whole(data.apWeek, disp)} />
             <Stat label="Outstanding" value={whole(data.payable, disp)} />
             <Stat label="Held" value={whole(data.apHeld, disp)} {...(data.apHeld > 0 ? { tone: "warning" as const } : {})} />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <DocList title="Payouts due" rows={data.apDue} empty="No approved bills are waiting for payment." />
             <DocList title="Recently generated bills" rows={data.apRecent} empty="No bills generated yet." />
           </div>
         </Panel>
-        <Panel title="Buyer · Accounts Receivable" action={viewAll("/accounting/receivables")}>
-          <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <Panel title="Buyer / Receivables" subtitle="Invoices owed by buyers" action={viewAll("/accounting/receivables")}>
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Stat label="Due this week" value={whole(data.arWeek, disp)} />
             <Stat label="Outstanding" value={whole(data.receivable, disp)} />
             <Stat label="Overdue" value={whole(data.overdueAR, disp)} {...(data.overdueAR > 0 ? { tone: "danger" as const } : {})} />
           </div>
-          <div className="space-y-3">
+          <div className="space-y-4">
             <DocList title="Due and overdue invoices" rows={data.arDue} empty="No issued invoices are open." />
             <div>
               <div className={`${labelCls} mb-1`}>Collection alerts</div>
-              {data.alerts.length === 0 ? <p className="py-2 text-xs text-muted-foreground">No invoice is more than 30 days past due.</p> : null}
+              {data.alerts.length === 0 ? <p className="py-2 text-sm text-muted-foreground">No invoice is more than 30 days past due.</p> : null}
               <ul>
                 {data.alerts.map(({ doc, view }) => (
-                  <li key={doc.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 py-1.5 text-xs last:border-0">
+                  <li key={doc.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border py-2.5 text-sm last:border-0">
                     <span className="min-w-0">
                       <PartnerLink id={doc.partnerId} kind="buyer" className="font-medium">{findPartner(state, doc.partnerId)?.name}</PartnerLink>
                       <span className="text-muted-foreground"> · <DocLink doc={doc}>{doc.number}</DocLink> · {fmtMoney(view.balance, doc.currency)}</span>
@@ -233,9 +235,9 @@ function Overview() {
         </Panel>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Panel
-          title="Cashflow forecast · USD equivalent"
+          title="Cashflow forecast" subtitle="Expected cash by due date · USD equivalent"
           bodyClassName="p-0"
           action={
             <Help title="Cashflow forecast">
@@ -244,13 +246,13 @@ function Overview() {
             </Help>
           }
         >
-          <table className="w-full text-xs tabular-nums">
+          <table className="w-full text-sm tabular-nums">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
-                <th className="px-4 py-2 text-left font-medium">Week</th>
+              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
+                <th className="px-5 py-2 text-left font-medium">Week</th>
                 <th className="px-2 py-2 text-right font-medium">AR in</th>
                 <th className="px-2 py-2 text-right font-medium">AP out</th>
-                <th className="px-4 py-2 text-right font-medium">Net</th>
+                <th className="px-5 py-2 text-right font-medium">Net</th>
               </tr>
             </thead>
             <tbody>
@@ -259,21 +261,21 @@ function Overview() {
                 const outflow = w.apDue + w.apProjected;
                 return (
                   <tr key={i} className="border-b border-border/60 last:border-0 hover:bg-accent/50">
-                    <td className="px-4 py-1.5">
+                    <td className="px-5 py-2.5">
                       <Link to="/accounting/reports" search={{ tab: "cashflow" }} className="rounded-sm hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
                         {w.start ? `${fmtShort(w.start)} – ${fmtShort(w.end)}` : "Overdue"}
                       </Link>
                     </td>
-                    <td className="px-2 py-1.5 text-right">{whole(inflow)}</td>
-                    <td className="px-2 py-1.5 text-right">{whole(outflow)}</td>
-                    <td className={cn("px-4 py-1.5 text-right font-medium", inflow - outflow < 0 ? "text-destructive" : "text-primary")}>{whole(inflow - outflow)}</td>
+                    <td className="px-2 py-2.5 text-right">{whole(inflow)}</td>
+                    <td className="px-2 py-2.5 text-right">{whole(outflow)}</td>
+                    <td className={cn("px-5 py-2.5 text-right font-medium", inflow - outflow < 0 ? "text-destructive" : "text-primary")}>{whole(inflow - outflow)}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </Panel>
-        <Panel title="Aging · days past due">
+        <Panel title="Aging" subtitle="Open balances by days past due">
           <div className="grid gap-4 sm:grid-cols-2">
             {agingBlock("AR", aging.AR)}
             {agingBlock("AP", aging.AP)}
@@ -281,26 +283,26 @@ function Overview() {
         </Panel>
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Recent activity" bodyClassName="p-0">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Panel title="Recent activity" subtitle="Simulated actions in this browser" bodyClassName="p-0">
           <ul className="max-h-64 overflow-y-auto">
             {state.activity.slice(0, 10).map((a, i) => (
-              <li key={i} className="border-b border-border/60 px-4 py-2 text-xs last:border-0">
-                <span className="text-[11px] text-muted-foreground">{a.at} · {a.by}</span>
+              <li key={i} className="border-b border-border px-5 py-3 text-sm last:border-0">
+                <span className="text-xs text-muted-foreground">{a.at} · {a.by}</span>
                 <br />
                 {a.text}
               </li>
             ))}
           </ul>
         </Panel>
-        <Panel title={`Exceptions · ${issues.length}`} bodyClassName="p-0">
+        <Panel title="Exceptions" subtitle="Items that need a decision" action={<Pill dot={false}>{issues.length} open</Pill>} bodyClassName="p-0">
           {issues.length === 0 ? <Empty>Nothing needs attention.</Empty> : null}
           <ul className="max-h-64 overflow-y-auto">
             {issues.map((x) => (
-              <li key={x.id} className="flex items-start justify-between gap-3 border-b border-border/60 px-4 py-2 text-xs last:border-0">
+              <li key={x.id} className="flex items-start justify-between gap-3 border-b border-border px-5 py-3 text-sm last:border-0">
                 <div className="min-w-0">
                   <div className="font-medium">{x.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{x.detail}</div>
+                  <div className="text-xs text-muted-foreground">{x.detail}</div>
                 </div>
                 {x.target?.kind === "doc" && x.target.side ? (
                   <DocLink doc={{ id: x.target.id, side: x.target.side }} className="shrink-0 text-primary">Review</DocLink>

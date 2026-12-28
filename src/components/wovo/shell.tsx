@@ -39,14 +39,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenu
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DEMO_USER, NETWORKS, NETWORK_IDS } from "@/lib/acct/data";
-import { fmtShort, isValidDate } from "@/lib/acct/dates";
+import { fmtDate, fmtShort, isValidDate } from "@/lib/acct/dates";
 import { exceptions } from "@/lib/acct/exceptions";
 import { useDemo } from "@/lib/acct/store";
 import type { Role } from "@/lib/acct/types";
 import { useTheme, type ThemePref } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-import { Pick, Pill, inputCls } from "./ui";
+import { Pick, inputCls, labelCls } from "./ui";
 
 type StaticPath =
   | "/"
@@ -61,7 +61,7 @@ type StaticPath =
   | "/accounting/reports"
   | "/accounting/settings";
 
-type NavItem = { label: string; sub?: string; icon: LucideIcon } & ({ to: StaticPath } | { slug: string });
+type NavItem = { label: string; icon: LucideIcon } & ({ to: StaticPath } | { slug: string });
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
   {
@@ -90,12 +90,12 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Accounting",
     items: [
       { label: "Overview", icon: Wallet, to: "/" },
-      { label: "Publisher / Payables", sub: "Payouts & Bills", icon: Receipt, to: "/accounting/payables" },
-      { label: "Buyer / Receivables", sub: "Invoices", icon: FileText, to: "/accounting/receivables" },
+      { label: "Publisher Payables", icon: Receipt, to: "/accounting/payables" },
+      { label: "Buyer Receivables", icon: FileText, to: "/accounting/receivables" },
       { label: "Aging & Collections", icon: CalendarClock, to: "/accounting/aging" },
       { label: "Transactions", icon: ArrowLeftRight, to: "/accounting/transactions" },
-      { label: "Bank reconciliation", icon: Landmark, to: "/accounting/bank" },
-      { label: "Credit Memos & Adjustments", icon: FileMinus2, to: "/accounting/credits" },
+      { label: "Bank Reconciliation", icon: Landmark, to: "/accounting/bank" },
+      { label: "Credit Memos", icon: FileMinus2, to: "/accounting/credits" },
       { label: "Reports", icon: BarChart3, to: "/accounting/reports" },
       { label: "Accounting Settings", icon: SlidersHorizontal, to: "/accounting/settings" },
     ],
@@ -117,14 +117,25 @@ export const MODULE_TITLES: Record<string, string> = {
   settings: "System · Settings",
 };
 
+export function WovoMark({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id="wovo-mark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="var(--brand-from)" />
+          <stop offset="1" stopColor="var(--brand-to)" />
+        </linearGradient>
+      </defs>
+      <path d="M6 10l7 20 7-14 7 14 7-20" fill="none" stroke="url(#wovo-mark)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Wordmark() {
   return (
-    <Link to="/" className="flex items-center gap-2 rounded-md focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" aria-label="Wovo, Accounting overview">
-      <svg viewBox="0 0 64 64" className="size-6" aria-hidden="true">
-        <rect width="64" height="64" rx="12" className="fill-card" />
-        <path d="M12 20l8 26 12-18 12 18 8-26" fill="none" className="stroke-primary" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <span className="text-[17px] font-semibold lowercase tracking-tight">wovo</span>
+    <Link to="/" className="flex items-center gap-2.5 rounded-md focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring" aria-label="Wovo, Accounting overview">
+      <WovoMark className="size-10" />
+      <span className="text-base font-medium">Wovo</span>
     </Link>
   );
 }
@@ -138,24 +149,21 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   };
   const row = (active: boolean) =>
     cn(
-      "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
-      active ? "bg-sidebar-accent font-medium text-sidebar-foreground" : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+      "group flex h-8 items-center gap-2.5 rounded-md px-3 py-1.5 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring",
+      active ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
     );
   return (
-    <nav aria-label="Main" className="flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
+    <nav aria-label="Main" className="min-h-0 flex-1 space-y-6 overflow-y-auto px-3 pb-4">
       {GROUPS.map((g) => (
         <div key={g.title}>
-          <div className="mb-1 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">{g.title}</div>
+          <div className={cn(labelCls, "mb-2 px-3")}>{g.title}</div>
           <ul className="space-y-0.5">
             {g.items.map((item) => {
               const active = isActive(item);
               const inner = (
                 <>
                   <item.icon className={cn("size-4 shrink-0", active && "text-primary")} strokeWidth={1.5} />
-                  <span className="min-w-0">
-                    <span className="block leading-tight">{item.label}</span>
-                    {item.sub ? <span className="block truncate text-[10px] font-normal text-muted-foreground">{item.sub}</span> : null}
-                  </span>
+                  <span className="truncate">{item.label}</span>
                 </>
               );
               return (
@@ -182,36 +190,39 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 function SyncStatus() {
   const { state, actions } = useDemo();
   return (
-    <div className="border-t border-sidebar-border px-4 py-3">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">Sync · simulated</span>
-        <button
-          type="button"
-          onClick={() => {
-            actions.syncNow();
-            toast.success("Simulated sync completed", { description: "No network was contacted." });
-          }}
-          className="inline-flex items-center gap-1 rounded-sm text-[10px] text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          <RefreshCw className="size-3" strokeWidth={1.5} /> Sync now
-        </button>
+    <div className="shrink-0 border-t border-sidebar-border">
+      <div className="m-3 rounded-md border border-sidebar-border bg-card/60 p-3">
+        <div className="mb-2 flex items-center justify-between">
+          <span className={labelCls}>Sync status</span>
+          <button
+            type="button"
+            onClick={() => {
+              actions.syncNow();
+              toast.success("Simulated sync completed", { description: "No network was contacted." });
+            }}
+            className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <RefreshCw className="size-3" strokeWidth={1.5} /> Sync
+          </button>
+        </div>
+        <ul className="space-y-1.5">
+          {NETWORK_IDS.map((n) => {
+            const s = state.sync[n];
+            return (
+              <li key={n} className="flex items-center justify-between gap-2 text-xs">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className={cn("size-1.5 shrink-0 rounded-full", s.stale ? "bg-warning" : "bg-primary")} aria-hidden="true" />
+                  <span className="truncate">{NETWORKS[n].name}</span>
+                </span>
+                <span className={cn("shrink-0 font-mono text-[10px]", s.stale ? "text-warning" : "text-muted-foreground")}>
+                  {s.stale ? `Stale ${fmtShort(s.lastSync)}` : `${fmtShort(state.asOf)} 06:00`}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 border-t border-sidebar-border pt-2 font-mono text-[10px] uppercase tracking-[1px] text-muted-foreground">Demo · simulated times</p>
       </div>
-      <ul className="space-y-1.5">
-        {NETWORK_IDS.map((n) => {
-          const s = state.sync[n];
-          return (
-            <li key={n} className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="flex items-center gap-2">
-                <span className={cn("size-1.5 rounded-full", s.stale ? "bg-warning" : "bg-primary")} aria-hidden="true" />
-                {NETWORKS[n].name}
-              </span>
-              <span className={cn("tabular-nums", s.stale ? "text-warning" : "text-muted-foreground")}>
-                {s.stale ? `Stale · ${fmtShort(s.lastSync)}` : `Synced ${fmtShort(state.asOf)} 06:00`}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }
@@ -219,7 +230,7 @@ function SyncStatus() {
 function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex h-14 shrink-0 items-center border-b border-sidebar-border px-4">
+      <div className="flex h-[72px] shrink-0 items-center px-5">
         <Wordmark />
       </div>
       <NavList {...(onNavigate ? { onNavigate } : {})} />
@@ -236,86 +247,88 @@ function ThemeMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label={`Theme: ${pref}`}>
+        <Button variant="ghost" size="icon-sm" className="text-muted-foreground" aria-label={`Theme: ${pref}`}>
           <Icon strokeWidth={1.5} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-36 border-border">
         <DropdownMenuRadioGroup value={pref} onValueChange={(v) => setPref(v as ThemePref)}>
-          <DropdownMenuRadioItem value="dark" className="text-xs">Dark</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="light" className="text-xs">Light</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="system" className="text-xs">System</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="dark" className="text-sm">Dark</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="light" className="text-sm">Light</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="system" className="text-sm">System</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
-function TopBar({ onMenu }: { onMenu: () => void }) {
+function DemoControls() {
   const { state, actions } = useDemo();
-  const path = useRouterState({ select: (r) => r.location.pathname });
-  const section = path === "/" || path.startsWith("/accounting") ? "Accounting" : path.startsWith("/publishers") ? "Affiliates" : path.startsWith("/buyers") ? "Advertiser" : (MODULE_TITLES[path.replace("/module/", "")]?.split(" · ")[0] ?? "Wovo");
+  return (
+    <section aria-label="Demo controls" className="space-y-2.5 border-t border-border pt-3">
+      <div className={labelCls}>Demo controls</div>
+      <label className="block text-xs text-muted-foreground">
+        Demo date
+        <input
+          type="date"
+          aria-label="Demo as-of date"
+          value={state.asOf}
+          min="2026-12-01"
+          max="2027-03-31"
+          onChange={(e) => {
+            if (isValidDate(e.target.value) && e.target.value >= "2026-12-01" && e.target.value <= "2027-03-31") actions.setAsOf(e.target.value);
+          }}
+          className={cn(inputCls, "mt-1")}
+        />
+      </label>
+      <div>
+        <div className="mb-1 text-xs text-muted-foreground">Role</div>
+        <Pick label="Prototype role" value={state.role} onChange={(v) => actions.setRole(v as Role)} options={(Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: `Role: ${ROLE_LABEL[r]}` }))} />
+      </div>
+      <Button
+        variant="outline"
+        size="sm"
+        className="w-full border-border bg-transparent"
+        onClick={() => {
+          actions.reset();
+          toast.success("Demo reset", { description: "All data is back to the seeded state." });
+        }}
+      >
+        <RotateCcw strokeWidth={1.5} /> Reset demo
+      </Button>
+    </section>
+  );
+}
+
+function TopBar({ onMenu }: { onMenu: () => void }) {
+  const { state } = useDemo();
   const items = exceptions(state);
+  const initials = DEMO_USER.split(" ").map((w) => w[0] ?? "").join("").slice(0, 2);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 print:hidden shrink-0 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/95 px-4 backdrop-blur-sm lg:px-6 print:hidden">
       <Button variant="ghost" size="icon-sm" className="lg:hidden" onClick={onMenu} aria-label="Open navigation">
         <Menu strokeWidth={1.5} />
       </Button>
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="truncate text-[13px] font-medium">Wovo • {section}</span>
-        <Pill tone="warning">DEMO · fictional data</Pill>
-      </div>
-      <div className="ml-auto flex items-center gap-2">
-        <label className="hidden items-center gap-1.5 text-[11px] text-muted-foreground md:flex">
-          Demo date
-          <input
-            type="date"
-            aria-label="Demo as-of date"
-            value={state.asOf}
-            min="2026-12-01"
-            max="2027-03-31"
-            onChange={(e) => {
-              if (isValidDate(e.target.value) && e.target.value >= "2026-12-01" && e.target.value <= "2027-03-31") actions.setAsOf(e.target.value);
-            }}
-            className={cn(inputCls, "w-[132px]")}
-          />
-        </label>
-        <div className="hidden w-[168px] sm:block">
-          <Pick
-            label="Prototype role"
-            value={state.role}
-            onChange={(v) => actions.setRole(v as Role)}
-            options={(Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: `Role: ${ROLE_LABEL[r]}` }))}
-          />
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="hidden border-border bg-transparent md:inline-flex"
-          onClick={() => {
-            actions.reset();
-            toast.success("Demo reset", { description: "All data is back to the seeded state." });
-          }}
-        >
-          <RotateCcw strokeWidth={1.5} /> Reset demo
-        </Button>
+      <div className="ml-auto flex items-center gap-3">
         <ThemeMenu />
         <Popover>
           <PopoverTrigger asChild>
-            <Button variant="ghost" size="icon-sm" className="relative" aria-label={`Notifications, ${items.length} open`}>
+            <Button variant="ghost" size="icon-sm" className="relative text-muted-foreground" aria-label={`Notifications, ${items.length} open`}>
               <Bell strokeWidth={1.5} />
-              {items.length ? <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-destructive" /> : null}
+              {items.length ? (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[9px] font-semibold leading-none text-primary-foreground">{items.length}</span>
+              ) : null}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80 border-border p-0">
-            <div className="border-b border-border px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Exceptions · {items.length}</div>
+            <div className={cn(labelCls, "border-b border-border px-4 py-2.5")}>Exceptions · {items.length}</div>
             <ul className="max-h-80 overflow-y-auto">
-              {items.length === 0 ? <li className="px-3 py-4 text-xs text-muted-foreground">Nothing needs attention.</li> : null}
+              {items.length === 0 ? <li className="px-4 py-4 text-sm text-muted-foreground">Nothing needs attention.</li> : null}
               {items.map((x) => (
-                <li key={x.id} className="border-b border-border/60 px-3 py-2 last:border-0">
-                  <div className="text-xs font-medium">{x.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{x.detail}</div>
+                <li key={x.id} className="border-b border-border px-4 py-2.5 last:border-0">
+                  <div className="text-sm font-medium">{x.title}</div>
+                  <div className="text-xs text-muted-foreground">{x.detail}</div>
                 </li>
               ))}
             </ul>
@@ -323,27 +336,26 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         </Popover>
         <Popover>
           <PopoverTrigger asChild>
-            <button type="button" aria-label="Account" className="flex size-8 items-center justify-center rounded-full border border-border bg-card text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
-              AM
+            <button
+              type="button"
+              aria-label="Account and demo controls"
+              className="flex h-9 items-center gap-2 rounded-md border border-border py-1 pl-1.5 pr-1.5 text-sm hover:bg-muted focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring sm:pr-3"
+            >
+              <span className="flex size-6 items-center justify-center rounded-full bg-primary font-mono text-[10px] font-semibold text-primary-foreground">{initials}</span>
+              <span className="hidden sm:inline">{DEMO_USER}</span>
             </button>
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 space-y-3 border-border p-3 text-xs">
+          <PopoverContent align="end" className="w-72 space-y-3 border-border p-4 text-sm">
             <div>
               <div className="font-medium">{DEMO_USER}</div>
-              <div className="text-muted-foreground">Fictional user · alex.morgan@wovo.example</div>
+              <div className="text-xs text-muted-foreground">Fictional user · alex.morgan@wovo.example</div>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 text-xs">
               <BadgeCheck className="size-3.5 text-primary" strokeWidth={1.5} />
-              Viewing as {ROLE_LABEL[state.role]}
+              Viewing as {ROLE_LABEL[state.role]} · as of {fmtDate(state.asOf)}
             </div>
-            <div className="space-y-2 md:hidden">
-              <input type="date" aria-label="Demo as-of date" value={state.asOf} min="2026-12-01" max="2027-03-31" onChange={(e) => isValidDate(e.target.value) && actions.setAsOf(e.target.value)} className={inputCls} />
-              <Pick label="Prototype role" value={state.role} onChange={(v) => actions.setRole(v as Role)} options={(Object.keys(ROLE_LABEL) as Role[]).map((r) => ({ value: r, label: `Role: ${ROLE_LABEL[r]}` }))} />
-              <Button variant="outline" size="sm" className="w-full border-border bg-transparent" onClick={() => { actions.reset(); toast.success("Demo reset"); }}>
-                <RotateCcw strokeWidth={1.5} /> Reset demo
-              </Button>
-            </div>
-            <p className="text-[11px] text-muted-foreground">Roles only change labels and which buttons are enabled. This prototype has no real sign-in or authorization.</p>
+            <DemoControls />
+            <p className="text-xs text-muted-foreground">Roles only change labels and which buttons are enabled. This prototype has no real sign-in or authorization.</p>
           </PopoverContent>
         </Popover>
       </div>
@@ -354,7 +366,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="app-root min-h-screen bg-background">
+    <div className="app-root h-dvh overflow-hidden bg-background print:h-auto print:overflow-visible">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border lg:block print:hidden">
         <SidebarBody />
       </aside>
@@ -365,9 +377,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarBody onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <div className="flex min-h-screen min-w-0 flex-col lg:pl-60 print:pl-0">
+      <div className="flex h-full min-w-0 flex-col lg:pl-60 print:h-auto print:pl-0">
         <TopBar onMenu={() => setOpen(true)} />
-        <main className="min-w-0 flex-1 p-4 lg:p-6 print:p-0">{children}</main>
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 lg:p-6 print:overflow-visible print:p-0">{children}</main>
       </div>
     </div>
   );

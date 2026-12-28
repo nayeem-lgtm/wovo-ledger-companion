@@ -43,14 +43,14 @@ function Transactions() {
           </Button>
         }
       />
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Entries shown" value={String(rows.length)} />
         <Kpi label="Debits · USD" value={fmtMoney(debit)} />
         <Kpi label="Credits · USD" value={fmtMoney(credit)} />
         <Kpi label="Difference" value={fmtMoney(round2(debit - credit))} sub="Debits always equal credits" tone="success" />
       </div>
       <Panel bodyClassName="p-0">
-        <div className="grid grid-cols-2 gap-2 border-b border-border p-3 md:grid-cols-[minmax(0,320px)_220px_180px]">
+        <div className="grid grid-cols-2 gap-2 border-b border-border p-4 md:grid-cols-[minmax(0,320px)_220px_180px]">
           <div className="relative col-span-2 md:col-span-1">
             <Search className="pointer-events-none absolute left-2 top-2 size-3.5 text-muted-foreground" strokeWidth={1.5} />
             <input aria-label="Search entries" placeholder="Search reference or memo" className={`${inputCls} pl-7`} value={q} onChange={(e) => setQ(e.target.value)} />
@@ -59,9 +59,9 @@ function Transactions() {
           <Pick label="Source" value={source} onChange={setSource} options={[{ value: "all", label: "All sources" }, { value: "invoice", label: "Invoices" }, { value: "bill", label: "Bills" }, { value: "payment", label: "Payments" }, { value: "memo", label: "Memos" }, { value: "manual", label: "Manual" }]} />
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                 <th className="px-3 py-2 text-left font-medium">Date</th>
                 <th className="px-3 py-2 text-left font-medium">Reference</th>
                 <th className="px-3 py-2 text-left font-medium">Memo</th>
@@ -117,7 +117,7 @@ function ManualEntry({ onClose }: { onClose: () => void }) {
       <DialogContent className="max-w-2xl border-border bg-card">
         <DialogHeader>
           <DialogTitle className="text-base">Manual journal entry</DialogTitle>
-          <DialogDescription className="text-xs">Preview the entry, then post it to the demo ledger. Debits must equal credits.</DialogDescription>
+          <DialogDescription className="text-sm">Preview the entry, then post it to the demo ledger. Debits must equal credits.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-[160px_1fr] gap-3">
           <Field label="Date"><input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
@@ -137,7 +137,7 @@ function ManualEntry({ onClose }: { onClose: () => void }) {
           </div>
           <Button size="xs" variant="outline" className="mt-2 border-border bg-transparent" onClick={() => setLines((ls) => [...ls, { account: "6900", debit: "", credit: "" }])}><Plus strokeWidth={1.5} /> Add line</Button>
         </div>
-        <div className="rounded-md border border-border bg-background p-3 text-xs">
+        <div className="rounded-md border border-border bg-background p-3 text-sm">
           <div className={`${labelCls} mb-1`}>Preview</div>
           {parsed.filter((l) => l.debit || l.credit).map((l, i) => (
             <div key={i} className="flex justify-between tabular-nums">

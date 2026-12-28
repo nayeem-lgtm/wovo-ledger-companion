@@ -88,8 +88,8 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
     <div className="mb-5 text-center">
       <div className="text-[15px] font-semibold tracking-wide">RAY ADVERTISING LLC</div>
       <div className="text-[13px] font-medium">{sub}</div>
-      <div className="text-xs text-muted-foreground">{period}</div>
-      <div className="text-[11px] text-muted-foreground">Amount in USD · accrual basis · fictional demo amounts</div>
+      <div className="text-sm text-muted-foreground">{period}</div>
+      <div className="text-xs text-muted-foreground">Amount in USD · accrual basis · fictional demo amounts</div>
     </div>
   );
 
@@ -117,9 +117,9 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
         {isOpen ? (
           <tr className="border-b border-border/50 bg-muted/40">
             <td colSpan={2} className="px-4 py-2 pl-10">
-              <p className="mb-1.5 text-[11px] text-muted-foreground">Mapping: {l.mapping}</p>
-              {l.rows.length === 0 ? <p className="text-[11px] text-muted-foreground">No entries posted in this period.</p> : null}
-              <table className="w-full text-[11px]">
+              <p className="mb-1.5 text-xs text-muted-foreground">Mapping: {l.mapping}</p>
+              {l.rows.length === 0 ? <p className="text-xs text-muted-foreground">No entries posted in this period.</p> : null}
+              <table className="w-full text-xs">
                 <tbody>
                   {l.rows.map((r) => (
                     <tr key={r.id} className="border-t border-border/50">
@@ -150,7 +150,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
     );
   };
   const section = (t: string) => (
-    <tr><td colSpan={2} className="px-4 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{t}</td></tr>
+    <tr><td colSpan={2} className="px-4 pb-1 pt-4 text-xs font-semibold font-mono uppercase tracking-[0.1em] text-muted-foreground">{t}</td></tr>
   );
   const total = (label: string, n: number, strong = false) => (
     <tr className={cn("border-t border-foreground/40 font-semibold", strong && "border-t-2 border-b-2 border-foreground/60 text-[13px]")}>
@@ -161,10 +161,10 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
 
   const groupTable = (title: string, who: string, rows: PartnerAmount[]) => (
     <div className="min-w-0">
-      <div className="mb-1 text-xs font-semibold">{title}</div>
-      <table className="w-full text-xs">
+      <div className="mb-1 text-sm font-semibold">{title}</div>
+      <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+          <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
             <th className="py-1.5 text-left font-medium">{who}</th>
             <th className="py-1.5 text-left font-medium">Documents</th>
             <th className="py-1.5 text-right font-medium">{who === "Buyer" ? "Revenue" : "Amount"}</th>
@@ -174,7 +174,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
           {rows.map((r) => (
             <tr key={r.partnerId} className="border-b border-border/50">
               <td className="py-1.5 pr-2">{r.name}</td>
-              <td className="py-1.5 pr-2 text-[11px] text-muted-foreground">
+              <td className="py-1.5 pr-2 text-xs text-muted-foreground">
                 {r.docs.length ? <span className="flex flex-wrap gap-x-2">{r.docs.map((d) => <DocLink key={d.id} doc={d} className="text-primary">{d.number}</DocLink>)}</span> : "Not yet billed"}
               </td>
               <td className={cn("py-1.5", num)}>{fmtAcct(r.amount)}</td>
@@ -190,7 +190,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
     </div>
   );
   const reconcile = (items: [string, number, number][]) => (
-    <div className="mt-5 rounded-md border border-border p-3 text-xs">
+    <div className="mt-5 rounded-md border border-border p-3 text-sm">
       <div className={`${labelCls} mb-1`}>Reconciliation to the P&L statement</div>
       {items.map(([label, detail, line]) => (
         <div key={label} className="flex flex-wrap justify-between gap-2 py-0.5 tabular-nums">
@@ -206,7 +206,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
 
   return (
     <div>
-      <div className="flex flex-wrap items-end gap-3 border-b border-border p-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 border-b border-border p-4 print:hidden">
         <label className="block w-[150px]">
           <span className={`${labelCls} mb-1 block`}>Month</span>
           <Pick label="Report month" value={month} onChange={(v) => setSearch({ month: v })} options={months.filter((m) => m.startsWith(year)).map((m) => ({ value: m, label: monthLabel(m).split(" ")[0] ?? m }))} />
@@ -228,7 +228,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
       </div>
       <div role="tablist" aria-label="P&L views" className="flex flex-wrap gap-1 border-b border-border px-3 py-2 print:hidden">
         {VIEWS.map((v) => (
-          <button key={v.value} role="tab" type="button" aria-selected={view === v.value} onClick={() => setSearch({ view: v.value })} className={cn("h-7 rounded-md px-2.5 text-xs focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", view === v.value ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
+          <button key={v.value} role="tab" type="button" aria-selected={view === v.value} onClick={() => setSearch({ view: v.value })} className={cn("h-7 rounded-md px-2.5 text-sm focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", view === v.value ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
             {v.label}
           </button>
         ))}
@@ -238,7 +238,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
         {view === "statement" ? (
           <>
             <Title sub="Profit & Loss Statement" />
-            <table className="w-full text-xs">
+            <table className="w-full text-sm">
               <tbody>
                 {section("Revenue")}
                 {pnl.revenue.map(lineRow)}
@@ -256,18 +256,18 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
                 {total("Total Operating Expense", pnl.totalOpex)}
                 {total("Net Income Before Tax", pnl.netBeforeTax)}
                 <tr className="border-b border-border/50">
-                  <td className="px-4 py-1.5">Income Taxes <span className="text-[11px] text-muted-foreground">· demo provision {pnl.taxRate}% of positive income</span></td>
+                  <td className="px-4 py-1.5">Income Taxes <span className="text-xs text-muted-foreground">· demo provision {pnl.taxRate}% of positive income</span></td>
                   <td className={cn("py-1.5 pr-4", num)}><Amount n={pnl.incomeTax} /></td>
                 </tr>
                 {total("NET PROFIT/(LOSS)", pnl.netProfit, true)}
               </tbody>
             </table>
-            {pnl.partial ? <p className="mt-3 text-[11px] text-muted-foreground">Month to date: payroll posts on the last day of the month, and expenses dated after {fmtDate(pnl.to)} are not included yet.</p> : null}
-            <div className="mt-6 grid grid-cols-2 gap-6 text-xs">
-              <div><div className="text-[11px] text-muted-foreground">Prepared by</div><div className="mt-4 border-t border-border pt-1">{pnl.preparedBy}</div></div>
-              <div><div className="text-[11px] text-muted-foreground">Date prepared</div><div className="mt-4 border-t border-border pt-1">{fmtDate(pnl.datePrepared)}</div></div>
+            {pnl.partial ? <p className="mt-3 text-xs text-muted-foreground">Month to date: payroll posts on the last day of the month, and expenses dated after {fmtDate(pnl.to)} are not included yet.</p> : null}
+            <div className="mt-6 grid grid-cols-2 gap-6 text-sm">
+              <div><div className="text-xs text-muted-foreground">Prepared by</div><div className="mt-4 border-t border-border pt-1">{pnl.preparedBy}</div></div>
+              <div><div className="text-xs text-muted-foreground">Date prepared</div><div className="mt-4 border-t border-border pt-1">{fmtDate(pnl.datePrepared)}</div></div>
             </div>
-            <p className="mt-4 text-[11px] text-muted-foreground">Format and category structure only. Every amount, partner, employee and vendor is fictional. Revenue and publisher cost come from the demo network ledger by service date, not from the Wovo operations snapshot.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Format and category structure only. Every amount, partner, employee and vendor is fictional. Revenue and publisher cost come from the demo network ledger by service date, not from the Wovo operations snapshot.</p>
           </>
         ) : null}
 
@@ -282,7 +282,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
               ["Buyer Commission – Ringba & CallGrid", sum(pnl.revenueGroups.ringba), lineAmt("rev_ringba")],
               ["Buyer Commission – Everflow & Lead Prosper", sum(pnl.revenueGroups.everflow), lineAmt("rev_everflow")],
             ])}
-            <p className="mt-3 text-[11px] text-muted-foreground">Accrual: revenue earned in the month by service date. Linked invoices may bill it later, in another period, or carry held amounts that are excluded here.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Accrual: revenue earned in the month by service date. Linked invoices may bill it later, in another period, or carry held amounts that are excluded here.</p>
           </>
         ) : null}
 
@@ -294,26 +294,26 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
               {groupTable("Ringba & CallGrid", "Publisher", pnl.cosGroups.ringba)}
             </div>
             {reconcile([["Publisher Payments", round2(sum(pnl.cosGroups.everflow) + sum(pnl.cosGroups.ringba)), lineAmt("cogs_pub")]])}
-            <p className="mt-3 text-[11px] text-muted-foreground">Accrual: approved publisher payout for the month by service date, whether or not the bill has been paid.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Accrual: approved publisher payout for the month by service date, whether or not the bill has been paid.</p>
           </>
         ) : null}
 
         {view === "salaries" ? (
           <>
             <Title sub="Salaries – USA & BD" />
-            <p className="mb-3 text-xs text-muted-foreground">Payroll period {pnl.payroll.period}. Employees and amounts are fictional.</p>
+            <p className="mb-3 text-sm text-muted-foreground">Payroll period {pnl.payroll.period}. Employees and amounts are fictional.</p>
             {!pnl.payroll.posted ? (
-              <p className="rounded-md border border-border p-3 text-xs">Payroll for this month has not been posted yet. It posts on the last day of the month.</p>
+              <p className="rounded-md border border-border p-3 text-sm">Payroll for this month has not been posted yet. It posts on the last day of the month.</p>
             ) : (
               (["USA", "BD"] as const).map((c) => {
                 const rows = pnl.payroll.rows.filter((r) => r.country === c);
                 const t = (f: (r: (typeof rows)[number]) => number) => rows.reduce((s, r) => s + f(r), 0);
                 return (
                   <div key={c} className="mb-5 overflow-x-auto">
-                    <div className="mb-1 text-xs font-semibold">{c === "USA" ? "United States" : "Bangladesh"}</div>
-                    <table className="w-full min-w-[560px] text-xs">
+                    <div className="mb-1 text-sm font-semibold">{c === "USA" ? "United States" : "Bangladesh"}</div>
+                    <table className="w-full min-w-[560px] text-sm">
                       <thead>
-                        <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                           <th className="py-1.5 text-left font-medium">Employee</th>
                           <th className="py-1.5 text-right font-medium">Calculated salary</th>
                           <th className="py-1.5 text-right font-medium">Commission</th>
@@ -324,7 +324,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
                       <tbody>
                         {rows.map((r) => (
                           <tr key={r.id} className="border-b border-border/50">
-                            <td className="py-1.5">{r.name} <span className="text-[11px] text-muted-foreground">· {r.role}</span></td>
+                            <td className="py-1.5">{r.name} <span className="text-xs text-muted-foreground">· {r.role}</span></td>
                             <td className={cn("py-1.5", num)}>{fmtAcct(r.salary)}</td>
                             <td className={cn("py-1.5", num)}>{fmtAcct(r.commission)}</td>
                             <td className={cn("py-1.5", num)}>{fmtAcct(r.bonus)}</td>
@@ -365,10 +365,10 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
                 const head = k === "platform" ? "Subscription" : k === "promotion" ? "Business promotion" : k === "licenses" ? "License" : "Business insurance";
                 return (
                   <div key={k} className="min-w-0">
-                    <div className="mb-1 text-xs font-semibold">{l.label}</div>
-                    <table className="w-full text-xs">
+                    <div className="mb-1 text-sm font-semibold">{l.label}</div>
+                    <table className="w-full text-sm">
                       <thead>
-                        <tr className="border-b border-border text-[10px] uppercase tracking-wider text-muted-foreground">
+                        <tr className="border-b border-border text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                           <th className="py-1.5 text-left font-medium">{head} name</th>
                           <th className="py-1.5 text-right font-medium">Amount</th>
                         </tr>
@@ -376,7 +376,7 @@ export function PnlReport({ search, setSearch }: { search: PageSearch; setSearch
                       <tbody>
                         {l.rows.map((r) => (
                           <tr key={r.id} className="border-b border-border/50">
-                            <td className="py-1.5 pr-2">{r.name} <span className="text-[11px] text-muted-foreground">· {r.ref}</span></td>
+                            <td className="py-1.5 pr-2">{r.name} <span className="text-xs text-muted-foreground">· {r.ref}</span></td>
                             <td className={cn("py-1.5", num)}>{fmtAcct(r.amount)}</td>
                           </tr>
                         ))}
