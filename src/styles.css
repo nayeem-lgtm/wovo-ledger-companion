@@ -82,10 +82,54 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Wovo is a dark operations dashboard: one theme, no light variant. */
+/* Light theme. Dark (below) is the Wovo default and is set on <html> before first paint. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --radius: 6px;
+  --background: oklch(0.965 0.008 250);
+  --foreground: oklch(0.26 0.02 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.26 0.02 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.26 0.02 250);
+  --primary: oklch(0.53 0.115 165);
+  --primary-foreground: oklch(0.99 0.005 165);
+  --secondary: oklch(0.95 0.008 250);
+  --secondary-foreground: oklch(0.26 0.02 250);
+  --muted: oklch(0.95 0.008 250);
+  --muted-foreground: oklch(0.48 0.02 250);
+  --accent: oklch(0.94 0.012 250);
+  --accent-foreground: oklch(0.26 0.02 250);
+  --destructive: oklch(0.52 0.19 25);
+  --destructive-foreground: oklch(0.99 0.005 250);
+  --warning: oklch(0.52 0.11 70);
+  --info: oklch(0.48 0.12 245);
+  --border: oklch(0.89 0.012 250);
+  --input: oklch(0.985 0.004 250);
+  --ring: oklch(0.53 0.115 165);
+  --chart-1: oklch(0.53 0.115 165);
+  --chart-2: oklch(0.48 0.12 245);
+  --chart-3: oklch(0.62 0.13 70);
+  --chart-4: oklch(0.52 0.19 25);
+  --chart-5: oklch(0.6 0.02 250);
+  --sidebar: oklch(0.99 0.003 250);
+  --sidebar-foreground: oklch(0.26 0.02 250);
+  --sidebar-primary: oklch(0.53 0.115 165);
+  --sidebar-primary-foreground: oklch(0.99 0.005 165);
+  --sidebar-accent: oklch(0.94 0.012 250);
+  --sidebar-accent-foreground: oklch(0.26 0.02 250);
+  --sidebar-border: oklch(0.89 0.012 250);
+  --sidebar-ring: oklch(0.53 0.115 165);
+  /* Printed documents are always a light sheet of paper, in either theme. */
+  --paper: oklch(0.99 0 0);
+  --paper-foreground: oklch(0.22 0.02 250);
+  --paper-muted: oklch(0.5 0.02 250);
+  --paper-border: oklch(0.88 0.005 250);
+  --shadow-panel: 0 1px 2px oklch(0.4 0.02 250 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
   --background: oklch(0.16 0.018 250);
   --foreground: oklch(0.96 0.005 250);
   --card: oklch(0.2 0.02 250);
@@ -120,11 +164,6 @@
   --sidebar-accent-foreground: oklch(0.96 0.005 250);
   --sidebar-border: oklch(0.28 0.02 250);
   --sidebar-ring: oklch(0.78 0.15 158);
-  /* Printed document preview is a sheet of paper. */
-  --paper: oklch(0.99 0 0);
-  --paper-foreground: oklch(0.22 0.02 250);
-  --paper-muted: oklch(0.5 0.02 250);
-  --paper-border: oklch(0.88 0.005 250);
   --shadow-panel: 0 1px 2px oklch(0.1 0.02 250 / 0.4);
 }
 
@@ -142,19 +181,44 @@
   }
 }
 
-/* Print only the document preview sheet. */
+/* Document preview dialog: print only the sheet. */
 @media print {
-  body * {
+  body:has(.print-sheet) * {
     visibility: hidden;
   }
   .print-sheet,
   .print-sheet * {
-    visibility: visible;
+    visibility: visible !important;
   }
   .print-sheet {
     position: fixed;
     inset: 0;
     width: 100%;
     box-shadow: none;
+  }
+
+  /* Printed reports use light paper styling whatever theme is on screen. */
+  html,
+  body,
+  .app-root {
+    background: white !important;
+  }
+  .print-light {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.2 0.02 250);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.2 0.02 250);
+    --muted: oklch(0.96 0.005 250);
+    --muted-foreground: oklch(0.42 0.02 250);
+    --accent: oklch(0.96 0.005 250);
+    --border: oklch(0.8 0.01 250);
+    --primary: oklch(0.4 0.1 165);
+    --destructive: oklch(0.45 0.18 25);
+    --warning: oklch(0.45 0.1 70);
+    --info: oklch(0.4 0.12 245);
+    --shadow-panel: none;
+    background: white;
+    color: oklch(0.2 0.02 250);
+    border: 0 !important;
   }
 }

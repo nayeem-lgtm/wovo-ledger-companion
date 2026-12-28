@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { DocLink } from "@/components/wovo/docs";
+import { PnlReport } from "@/components/wovo/pnl";
 import { DataTable, DocStatus, PageHeader, Panel, TabBar, downloadCsv, inputCls, labelCls, type Column } from "@/components/wovo/ui";
 import { fmtDate, fmtMoney, fmtShort, isValidDate } from "@/lib/acct/dates";
 import { agingItems, cashflow, findPartner, networkReport, type AgingItem } from "@/lib/acct/engine";
@@ -19,14 +20,14 @@ export const Route = createFileRoute("/accounting/reports")({
   component: Reports,
 });
 
-const TABS = ["ar", "ap", "network", "cashflow"] as const;
+const TABS = ["pnl", "ar", "ap", "network", "cashflow"] as const;
 type Tab = (typeof TABS)[number];
 
 function Reports() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { state } = useDemo();
-  const tab: Tab = TABS.find((t) => t === search.tab) ?? "ar";
+  const tab: Tab = TABS.find((t) => t === search.tab) ?? "pnl";
   const [from, setFrom] = useState("2026-12-01");
   const [to, setTo] = useState(state.asOf);
   const aging = useMemo(() => agingItems(state, tab === "ap" ? "AP" : "AR").sort((a, b) => b.view.daysPastDue - a.view.daysPastDue), [state, tab]);
@@ -35,6 +36,7 @@ function Reports() {
   const name = (id: string) => findPartner(state, id)?.name ?? id;
 
   const exportCsv = () => {
+    if (tab === "pnl") return;
     if (tab === "ar" || tab === "ap") {
       downloadCsv(`wovo-demo-${tab}-aging-${state.asOf}.csv`, [
         ["Document", "Partner", "Issue date", "Due date", "Days past due", "Bucket", "Currency", "Balance"],
@@ -64,11 +66,12 @@ function Reports() {
 
   return (
     <div>
-      <PageHeader title="Reports" subtitle={`As of ${fmtDate(state.asOf)}. Exports contain fictional demo data only.`} actions={<Button size="sm" variant="outline" className="border-border bg-transparent" onClick={exportCsv}><Download strokeWidth={1.5} /> Export CSV</Button>} />
-      <Panel bodyClassName="p-0">
-        <div className="px-3 pt-1">
-          <TabBar value={tab} onChange={(v) => void navigate({ to: ".", search: (prev) => ({ ...prev, tab: v }), replace: true })} tabs={[{ value: "ar", label: "AR aging" }, { value: "ap", label: "AP aging" }, { value: "network", label: "Revenue, cost and profit by network" }, { value: "cashflow", label: "Cashflow forecast" }]} />
+      <div className="print:hidden"><PageHeader title="Reports" subtitle={`As of ${fmtDate(state.asOf)}. Exports contain fictional demo data only.`} actions={tab === "pnl" ? undefined : <Button size="sm" variant="outline" className="border-border bg-transparent" onClick={exportCsv}><Download strokeWidth={1.5} /> Export CSV</Button>} /></div>
+      <Panel bodyClassName="p-0" className="print:border-0 print:shadow-none">
+        <div className="px-3 pt-1 print:hidden">
+          <TabBar value={tab} onChange={(v) => void navigate({ to: ".", search: (prev) => ({ ...prev, tab: v }), replace: true })} tabs={[{ value: "pnl", label: "Profit & Loss" }, { value: "ar", label: "AR aging" }, { value: "ap", label: "AP aging" }, { value: "network", label: "Revenue, cost and profit by network" }, { value: "cashflow", label: "Cashflow forecast" }]} />
         </div>
+        {tab === "pnl" ? <PnlReport search={search} setSearch={(patch) => void navigate({ to: ".", search: (prev) => ({ ...prev, ...patch }), replace: true })} /> : null}
         {tab === "ar" || tab === "ap" ? <DataTable columns={agingCols} rows={aging} rowKey={(i) => i.doc.id} empty="No open balances." /> : null}
         {tab === "network" ? (
           <div>

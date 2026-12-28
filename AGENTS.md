@@ -32,6 +32,8 @@ use the editor.
 ## Project rules
 
 - Prototype only: all data is synthetic and lives in the browser (`src/lib/acct/store.tsx`, localStorage). No backend, no external calls, nothing sent or paid. Why: the brief forbids touching live systems.
-- All accounting logic (periods, roll-ups, preview, status, aging, journal) is pure functions in `src/lib/acct/engine.ts`; pages only render. Why: one shared date and partner model for every view.
+- All accounting logic is pure functions in `src/lib/acct` (`engine.ts` for periods, roll-ups, preview, status, aging, journal; `pnl.ts` for the P&L); pages only render. Why: one shared date and partner model for every view.
 - Publishers and buyers are single records in the store; accounting views reference them and never keep a second partner list. Why: the brief requires one profile per partner.
 - The app renders against the demo "as-of" date in state, never the real clock, so server and browser output match.
+- The dated Wovo operations snapshot and its illustrative rows live only in `src/lib/wovo-snapshot.ts`; accounting code never imports it. Why: snapshot figures must not mix with the synthetic ledger.
+- Theme: `:root` holds light tokens, `.dark` dark tokens, set on `<html>` by `src/lib/theme.tsx` (default dark). Components use semantic tokens only; print styles force light via `.print-light`.

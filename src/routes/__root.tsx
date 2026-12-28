@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { AppShell } from "@/components/wovo/shell";
 import { Toaster } from "@/components/ui/sonner";
 import { DemoProvider } from "@/lib/acct/store";
+import { THEME_SCRIPT, ThemeProvider, useTheme } from "@/lib/theme";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -113,8 +114,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -131,12 +133,19 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <DemoProvider>
-        <AppShell>
-          <Outlet />
-        </AppShell>
-        <Toaster position="bottom-right" theme="dark" />
-      </DemoProvider>
+      <ThemeProvider>
+        <DemoProvider>
+          <AppShell>
+            <Outlet />
+          </AppShell>
+          <ThemedToaster />
+        </DemoProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
+}
+
+function ThemedToaster() {
+  const { resolved } = useTheme();
+  return <Toaster position="bottom-right" theme={resolved} />;
 }

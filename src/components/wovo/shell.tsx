@@ -18,12 +18,15 @@ import {
   LayoutDashboard,
   LineChart,
   Menu,
+  Monitor,
+  Moon,
   Palette,
   Receipt,
   RefreshCw,
   RotateCcw,
   Settings,
   SlidersHorizontal,
+  Sun,
   Users,
   Wallet,
   type LucideIcon,
@@ -32,6 +35,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { DEMO_USER, NETWORKS, NETWORK_IDS } from "@/lib/acct/data";
@@ -39,6 +43,7 @@ import { fmtShort, isValidDate } from "@/lib/acct/dates";
 import { exceptions } from "@/lib/acct/exceptions";
 import { useDemo } from "@/lib/acct/store";
 import type { Role } from "@/lib/acct/types";
+import { useTheme, type ThemePref } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 import { Pick, Pill, inputCls } from "./ui";
@@ -225,14 +230,35 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
 const ROLE_LABEL: Record<Role, string> = { admin: "Admin", finance: "Finance review", manager: "Manager (read-only)" };
 
+function ThemeMenu() {
+  const { pref, resolved, setPref } = useTheme();
+  const Icon = pref === "system" ? Monitor : resolved === "dark" ? Moon : Sun;
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={`Theme: ${pref}`}>
+          <Icon strokeWidth={1.5} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-36 border-border">
+        <DropdownMenuRadioGroup value={pref} onValueChange={(v) => setPref(v as ThemePref)}>
+          <DropdownMenuRadioItem value="dark" className="text-xs">Dark</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="light" className="text-xs">Light</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="system" className="text-xs">System</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function TopBar({ onMenu }: { onMenu: () => void }) {
   const { state, actions } = useDemo();
   const path = useRouterState({ select: (r) => r.location.pathname });
-  const section = path === "/" || path.startsWith("/accounting") ? "Accounting" : path.startsWith("/publishers") ? "Affiliates" : path.startsWith("/buyers") ? "Advertiser" : "Wovo";
+  const section = path === "/" || path.startsWith("/accounting") ? "Accounting" : path.startsWith("/publishers") ? "Affiliates" : path.startsWith("/buyers") ? "Advertiser" : (MODULE_TITLES[path.replace("/module/", "")]?.split(" · ")[0] ?? "Wovo");
   const items = exceptions(state);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 print:hidden shrink-0 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
       <Button variant="ghost" size="icon-sm" className="lg:hidden" onClick={onMenu} aria-label="Open navigation">
         <Menu strokeWidth={1.5} />
       </Button>
@@ -274,6 +300,7 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
         >
           <RotateCcw strokeWidth={1.5} /> Reset demo
         </Button>
+        <ThemeMenu />
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon-sm" className="relative" aria-label={`Notifications, ${items.length} open`}>
@@ -327,8 +354,8 @@ function TopBar({ onMenu }: { onMenu: () => void }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border lg:block">
+    <div className="app-root min-h-screen bg-background">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-sidebar-border lg:block print:hidden">
         <SidebarBody />
       </aside>
       <Sheet open={open} onOpenChange={setOpen}>
@@ -338,9 +365,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarBody onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <div className="flex min-h-screen min-w-0 flex-col lg:pl-60">
+      <div className="flex min-h-screen min-w-0 flex-col lg:pl-60 print:pl-0">
         <TopBar onMenu={() => setOpen(true)} />
-        <main className="min-w-0 flex-1 p-4 lg:p-6">{children}</main>
+        <main className="min-w-0 flex-1 p-4 lg:p-6 print:p-0">{children}</main>
       </div>
     </div>
   );

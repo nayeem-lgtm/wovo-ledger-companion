@@ -165,7 +165,14 @@ function Overview() {
     <div className="mx-auto max-w-[1400px]">
       <PageHeader
         title="Accounting overview"
-        subtitle={`As of ${fmtDate(state.asOf)} · ${fmtShort(win.from)} – ${fmtDate(win.to)} · all figures are fictional`}
+        subtitle={
+          <>
+            As of {fmtDate(state.asOf)} · {fmtShort(win.from)} – {fmtDate(win.to)} · computed from the fictional demo ledger ·{" "}
+            <Link to="/module/$slug" params={{ slug: "affiliate-dashboard" }} className="rounded-sm text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring">
+              Ops snapshot (Dec 28, not live)
+            </Link>
+          </>
+        }
         actions={
           <>
             <div className="w-[150px]"><Pick label="Date range" value={range} onChange={setRange} options={[{ value: "month", label: "Month to date" }, { value: "last30", label: "Last 30 days" }, ...months.map((m) => ({ value: m.value, label: m.label }))]} /></div>
