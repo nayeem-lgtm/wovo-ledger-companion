@@ -10,33 +10,206 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountingAgingRouteImport } from './routes/accounting.aging'
+import { Route as AccountingBankRouteImport } from './routes/accounting.bank'
+import { Route as AccountingCreditsRouteImport } from './routes/accounting.credits'
+import { Route as AccountingPayablesRouteImport } from './routes/accounting.payables'
+import { Route as AccountingReceivablesRouteImport } from './routes/accounting.receivables'
+import { Route as AccountingReportsRouteImport } from './routes/accounting.reports'
+import { Route as AccountingSettingsRouteImport } from './routes/accounting.settings'
+import { Route as AccountingTransactionsRouteImport } from './routes/accounting.transactions'
+import { Route as BuyersIndexRouteImport } from './routes/buyers.index'
+import { Route as BuyersIdRouteImport } from './routes/buyers.$id'
+import { Route as ModuleSlugRouteImport } from './routes/module.$slug'
+import { Route as PublishersIndexRouteImport } from './routes/publishers.index'
+import { Route as PublishersIdRouteImport } from './routes/publishers.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountingAgingRoute = AccountingAgingRouteImport.update({
+  id: '/accounting/aging',
+  path: '/accounting/aging',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingBankRoute = AccountingBankRouteImport.update({
+  id: '/accounting/bank',
+  path: '/accounting/bank',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingCreditsRoute = AccountingCreditsRouteImport.update({
+  id: '/accounting/credits',
+  path: '/accounting/credits',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingPayablesRoute = AccountingPayablesRouteImport.update({
+  id: '/accounting/payables',
+  path: '/accounting/payables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingReceivablesRoute = AccountingReceivablesRouteImport.update({
+  id: '/accounting/receivables',
+  path: '/accounting/receivables',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingReportsRoute = AccountingReportsRouteImport.update({
+  id: '/accounting/reports',
+  path: '/accounting/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingSettingsRoute = AccountingSettingsRouteImport.update({
+  id: '/accounting/settings',
+  path: '/accounting/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingTransactionsRoute = AccountingTransactionsRouteImport.update({
+  id: '/accounting/transactions',
+  path: '/accounting/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuyersIndexRoute = BuyersIndexRouteImport.update({
+  id: '/buyers/',
+  path: '/buyers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuyersIdRoute = BuyersIdRouteImport.update({
+  id: '/buyers/$id',
+  path: '/buyers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModuleSlugRoute = ModuleSlugRouteImport.update({
+  id: '/module/$slug',
+  path: '/module/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublishersIndexRoute = PublishersIndexRouteImport.update({
+  id: '/publishers/',
+  path: '/publishers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublishersIdRoute = PublishersIdRouteImport.update({
+  id: '/publishers/$id',
+  path: '/publishers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/bank': typeof AccountingBankRoute
+  '/accounting/credits': typeof AccountingCreditsRoute
+  '/accounting/payables': typeof AccountingPayablesRoute
+  '/accounting/receivables': typeof AccountingReceivablesRoute
+  '/accounting/reports': typeof AccountingReportsRoute
+  '/accounting/settings': typeof AccountingSettingsRoute
+  '/accounting/transactions': typeof AccountingTransactionsRoute
+  '/buyers/$id': typeof BuyersIdRoute
+  '/module/$slug': typeof ModuleSlugRoute
+  '/publishers/$id': typeof PublishersIdRoute
+  '/buyers/': typeof BuyersIndexRoute
+  '/publishers/': typeof PublishersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/bank': typeof AccountingBankRoute
+  '/accounting/credits': typeof AccountingCreditsRoute
+  '/accounting/payables': typeof AccountingPayablesRoute
+  '/accounting/receivables': typeof AccountingReceivablesRoute
+  '/accounting/reports': typeof AccountingReportsRoute
+  '/accounting/settings': typeof AccountingSettingsRoute
+  '/accounting/transactions': typeof AccountingTransactionsRoute
+  '/buyers/$id': typeof BuyersIdRoute
+  '/module/$slug': typeof ModuleSlugRoute
+  '/publishers/$id': typeof PublishersIdRoute
+  '/buyers': typeof BuyersIndexRoute
+  '/publishers': typeof PublishersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/bank': typeof AccountingBankRoute
+  '/accounting/credits': typeof AccountingCreditsRoute
+  '/accounting/payables': typeof AccountingPayablesRoute
+  '/accounting/receivables': typeof AccountingReceivablesRoute
+  '/accounting/reports': typeof AccountingReportsRoute
+  '/accounting/settings': typeof AccountingSettingsRoute
+  '/accounting/transactions': typeof AccountingTransactionsRoute
+  '/buyers/$id': typeof BuyersIdRoute
+  '/module/$slug': typeof ModuleSlugRoute
+  '/publishers/$id': typeof PublishersIdRoute
+  '/buyers/': typeof BuyersIndexRoute
+  '/publishers/': typeof PublishersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/accounting/aging'
+    | '/accounting/bank'
+    | '/accounting/credits'
+    | '/accounting/payables'
+    | '/accounting/receivables'
+    | '/accounting/reports'
+    | '/accounting/settings'
+    | '/accounting/transactions'
+    | '/buyers/$id'
+    | '/module/$slug'
+    | '/publishers/$id'
+    | '/buyers/'
+    | '/publishers/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/accounting/aging'
+    | '/accounting/bank'
+    | '/accounting/credits'
+    | '/accounting/payables'
+    | '/accounting/receivables'
+    | '/accounting/reports'
+    | '/accounting/settings'
+    | '/accounting/transactions'
+    | '/buyers/$id'
+    | '/module/$slug'
+    | '/publishers/$id'
+    | '/buyers'
+    | '/publishers'
+  id:
+    | '__root__'
+    | '/'
+    | '/accounting/aging'
+    | '/accounting/bank'
+    | '/accounting/credits'
+    | '/accounting/payables'
+    | '/accounting/receivables'
+    | '/accounting/reports'
+    | '/accounting/settings'
+    | '/accounting/transactions'
+    | '/buyers/$id'
+    | '/module/$slug'
+    | '/publishers/$id'
+    | '/buyers/'
+    | '/publishers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountingAgingRoute: typeof AccountingAgingRoute
+  AccountingBankRoute: typeof AccountingBankRoute
+  AccountingCreditsRoute: typeof AccountingCreditsRoute
+  AccountingPayablesRoute: typeof AccountingPayablesRoute
+  AccountingReceivablesRoute: typeof AccountingReceivablesRoute
+  AccountingReportsRoute: typeof AccountingReportsRoute
+  AccountingSettingsRoute: typeof AccountingSettingsRoute
+  AccountingTransactionsRoute: typeof AccountingTransactionsRoute
+  BuyersIdRoute: typeof BuyersIdRoute
+  ModuleSlugRoute: typeof ModuleSlugRoute
+  PublishersIdRoute: typeof PublishersIdRoute
+  BuyersIndexRoute: typeof BuyersIndexRoute
+  PublishersIndexRoute: typeof PublishersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +221,115 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accounting/aging': {
+      id: '/accounting/aging'
+      path: '/accounting/aging'
+      fullPath: '/accounting/aging'
+      preLoaderRoute: typeof AccountingAgingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/bank': {
+      id: '/accounting/bank'
+      path: '/accounting/bank'
+      fullPath: '/accounting/bank'
+      preLoaderRoute: typeof AccountingBankRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/credits': {
+      id: '/accounting/credits'
+      path: '/accounting/credits'
+      fullPath: '/accounting/credits'
+      preLoaderRoute: typeof AccountingCreditsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/payables': {
+      id: '/accounting/payables'
+      path: '/accounting/payables'
+      fullPath: '/accounting/payables'
+      preLoaderRoute: typeof AccountingPayablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/receivables': {
+      id: '/accounting/receivables'
+      path: '/accounting/receivables'
+      fullPath: '/accounting/receivables'
+      preLoaderRoute: typeof AccountingReceivablesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/reports': {
+      id: '/accounting/reports'
+      path: '/accounting/reports'
+      fullPath: '/accounting/reports'
+      preLoaderRoute: typeof AccountingReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/settings': {
+      id: '/accounting/settings'
+      path: '/accounting/settings'
+      fullPath: '/accounting/settings'
+      preLoaderRoute: typeof AccountingSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/transactions': {
+      id: '/accounting/transactions'
+      path: '/accounting/transactions'
+      fullPath: '/accounting/transactions'
+      preLoaderRoute: typeof AccountingTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buyers/': {
+      id: '/buyers/'
+      path: '/buyers'
+      fullPath: '/buyers/'
+      preLoaderRoute: typeof BuyersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/buyers/$id': {
+      id: '/buyers/$id'
+      path: '/buyers/$id'
+      fullPath: '/buyers/$id'
+      preLoaderRoute: typeof BuyersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/module/$slug': {
+      id: '/module/$slug'
+      path: '/module/$slug'
+      fullPath: '/module/$slug'
+      preLoaderRoute: typeof ModuleSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publishers/': {
+      id: '/publishers/'
+      path: '/publishers'
+      fullPath: '/publishers/'
+      preLoaderRoute: typeof PublishersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/publishers/$id': {
+      id: '/publishers/$id'
+      path: '/publishers/$id'
+      fullPath: '/publishers/$id'
+      preLoaderRoute: typeof PublishersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountingAgingRoute: AccountingAgingRoute,
+  AccountingBankRoute: AccountingBankRoute,
+  AccountingCreditsRoute: AccountingCreditsRoute,
+  AccountingPayablesRoute: AccountingPayablesRoute,
+  AccountingReceivablesRoute: AccountingReceivablesRoute,
+  AccountingReportsRoute: AccountingReportsRoute,
+  AccountingSettingsRoute: AccountingSettingsRoute,
+  AccountingTransactionsRoute: AccountingTransactionsRoute,
+  BuyersIdRoute: BuyersIdRoute,
+  ModuleSlugRoute: ModuleSlugRoute,
+  PublishersIdRoute: PublishersIdRoute,
+  BuyersIndexRoute: BuyersIndexRoute,
+  PublishersIndexRoute: PublishersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

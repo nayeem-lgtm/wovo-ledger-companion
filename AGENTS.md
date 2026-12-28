@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Prototype only: all data is synthetic and lives in the browser (`src/lib/acct/store.tsx`, localStorage). No backend, no external calls, nothing sent or paid. Why: the brief forbids touching live systems.
+- All accounting logic (periods, roll-ups, preview, status, aging, journal) is pure functions in `src/lib/acct/engine.ts`; pages only render. Why: one shared date and partner model for every view.
+- Publishers and buyers are single records in the store; accounting views reference them and never keep a second partner list. Why: the brief requires one profile per partner.
+- The app renders against the demo "as-of" date in state, never the real clock, so server and browser output match.
