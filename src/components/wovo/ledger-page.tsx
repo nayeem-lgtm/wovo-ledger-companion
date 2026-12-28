@@ -10,7 +10,7 @@ import { useDemo } from "@/lib/acct/store";
 import type { Doc, Partner, PreviewRow, Side } from "@/lib/acct/types";
 
 import { BillingPreviewDialog, PreviewStatus, RunPreviewButton } from "./billing-preview";
-import { DocDrawer, DocEditorDialog, DocLink, PartnerLink } from "./docs";
+import { DocDrawer, DocEditorDialog, DocLink, PartnerLink, PrintDialog } from "./docs";
 import { NeedsTerms } from "./terms";
 import { DataTable, DocStatus, Kpi, PageHeader, Panel, Pick, Pill, TabBar, inputCls, type Column } from "./ui";
 
@@ -25,7 +25,7 @@ interface DocRow {
 export function LedgerPage({ side, search, setSearch }: { side: Side; search: PageSearch; setSearch: (patch: PageSearch) => void }) {
   const { state, can } = useDemo();
   const ar = side === "AR";
-  const tab = search.tab === "docs" || search.tab === "partners" ? search.tab : "schedule";
+  const tab = search.tab === "schedule" || search.tab === "docs" || search.tab === "partners" ? search.tab : ar ? "docs" : "schedule";
   const [manager, setManager] = useState("all");
   const [partnerId, setPartnerId] = useState("all");
   const [network, setNetwork] = useState("all");
@@ -35,6 +35,8 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
   const [to, setTo] = useState("");
   const [editor, setEditor] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [paper, setPaper] = useState<Doc | null>(null);
+  const [generated, setGenerated] = useState<string[]>([]);
   const q = (search.q ?? "").toLowerCase();
   const status = search.status ?? "all";
 
@@ -127,6 +129,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
 
   const docColumns: Column<DocRow>[] = ar
     ? [
+        { key: "number", header: "Invoice", sort: (r) => r.doc.number, cell: (r) => <button className="font-medium text-primary underline-offset-4 hover:underline" onClick={(e) => { e.stopPropagation(); setSearch({ doc: r.doc.id }); }}>{r.doc.number}</button> },
         { key: "partner", header: "Buyer", sort: (r) => r.partner?.name ?? "", cell: (r) => partnerCell(r.partner, r.doc.partnerId) },
         { key: "period", header: "Period", sort: (r) => r.doc.periodStart ?? "", cell: (r) => <span className="whitespace-nowrap tabular-nums">{fmtRange(r.doc.periodStart, r.doc.periodEnd)}</span> },
         { key: "source", header: "Source revenue", align: "right", sort: (r) => r.doc.sourceAmount, cell: (r) => money(r.doc.sourceAmount, r.doc.currency) },
@@ -136,7 +139,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
         { key: "due", header: "Due · terms", sort: (r) => r.doc.dueDate, cell: (r) => dueCell(r.doc.dueDate, r.doc.termsLabel) },
         { key: "status", header: "Status", sort: (r) => r.view.label, cell: (r) => <DocStatus view={r.view} /> },
         { key: "balance", header: "Balance due", align: "right", sort: (r) => r.view.balance, cell: (r) => money(r.view.balance, r.doc.currency) },
-        { key: "act", header: "", cell: () => <ChevronRight className="size-3.5 text-muted-foreground" strokeWidth={1.5} /> },
+        { key: "act", header: "Actions", cell: (r) => <div className="flex gap-2"><Button size="xs" variant="outline" onClick={(e) => { e.stopPropagation(); setPaper(r.doc); }}>Preview invoice</Button><Button size="xs" variant="ghost" onClick={(e) => { e.stopPropagation(); setSearch({ doc: r.doc.id }); }}>Manage</Button></div> },
       ]
     : [
         { key: "number", header: "Bill / payout", sort: (r) => r.doc.number, cell: (r) => <span className="font-medium">{r.doc.number}</span> },
@@ -187,23 +190,29 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
     <div>
       <PageHeader
         title={ar ? "Buyer / Receivables" : "Publisher / Payables"}
-        subtitle={ar ? "Invoices from gross billable approved revenue. Nothing is sent to buyers in this demo." : "Payouts and bills from approved publisher payout. No transfer is made in this demo."}
+        subtitle={ar ? "Your saved buyer invoices are here. Preview the invoice or manage its review and payments. Nothing is emailed." : "Payouts and bills from approved publisher payout. No transfer is made in this demo."}
         actions={
           <>
             <Button size="sm" variant="outline" className="border-border bg-transparent" disabled={!can.edit} title={can.edit ? undefined : can.reason} onClick={() => setEditor(true)}>
               <Plus strokeWidth={1.5} /> {ar ? "New invoice" : "New bill"}
             </Button>
-            <RunPreviewButton side={side} />
+            <RunPreviewButton side={side} {...(ar ? { onGenerated: (numbers: string[]) => { setGenerated(numbers); setManager("all"); setPartnerId("all"); setNetwork("all"); setCycle("all"); setCurrency("all"); setFrom(""); setTo(""); setSearch({ tab: "docs", q: undefined, status: undefined, doc: undefined }); } } : {})} />
           </>
         }
       />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <Kpi icon={ClipboardCheck} label={ar ? "Draft / pending review" : "Pending payouts"} value={fmtMoney(kpi.pending)} sub={`${kpi.pendingN} document(s) awaiting review`} {...(kpi.pendingN ? { tone: "warning" as const } : {})} />
+      {ar ? <div className="mb-6 rounded-lg border border-border bg-card p-4">
+        <div className="font-medium">Create → Preview → Review &amp; issue</div>
+        <p className="mt-1 text-sm text-muted-foreground">Use “Generate invoices” for ready billing periods, or “New invoice” to enter one yourself. Saved drafts appear in Invoices below. Preview shows the formatted invoice; Manage opens approval and payment actions.</p>
+        <p className="mt-2 text-xs text-muted-foreground">Private demo: invoices stay in this browser. They are not sent to buyers or the linked website.</p>
+      </div> : null}
+      {generated.length ? <div role="status" className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-4"><p className="font-medium">{generated.length} invoice draft(s) saved here</p><div className="mt-2 flex flex-wrap gap-3">{state.docs.filter((d) => generated.includes(d.number)).map((d) => <Button key={d.id} size="sm" variant="outline" onClick={() => setPaper(d)}>Preview {d.number}</Button>)}</div><p className="mt-2 text-sm text-muted-foreground">Next: preview your invoice, then choose Manage to submit it for review. Nothing was sent.</p></div> : null}
+      <div className={ar ? "mb-6 hidden gap-4 md:grid md:grid-cols-3" : "mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"}>
+        {!ar ? <Kpi icon={ClipboardCheck} label={ar ? "Draft / pending review" : "Pending payouts"} value={fmtMoney(kpi.pending)} sub={`${kpi.pendingN} document(s) awaiting review`} {...(kpi.pendingN ? { tone: "warning" as const } : {})} /> : null}
         <Kpi icon={ar ? FileText : Receipt} label={ar ? "Issued · outstanding" : "Approved · unpaid"} value={fmtMoney(kpi.open)} sub="Open balance, USD equivalent" />
         <Kpi icon={CalendarClock} label="Due soon" value={fmtMoney(kpi.soon)} sub="Due in the next 7 days" />
         <Kpi icon={TriangleAlert} label={ar ? "Overdue" : "Overdue / held"} value={fmtMoney(kpi.overdue)} sub={ar ? "Balance past its due date" : `${fmtMoney(kpi.held)} skipped on compliance hold`} {...(kpi.overdue > 0 ? { tone: "danger" as const } : {})} />
-        <Kpi icon={CircleCheck} label={ar ? "Collected · 30d" : "Paid · 30d"} value={fmtMoney(kpi.paid)} sub="Simulated payments" tone="success" />
-        <Kpi icon={ListChecks} label="Ready to generate" value={String(schedule.filter((r) => r.status === "ready").length)} sub="Closed periods without a draft" />
+        {!ar ? <Kpi icon={CircleCheck} label="Paid · 30d" value={fmtMoney(kpi.paid)} sub="Simulated payments" tone="success" /> : null}
+        {!ar ? <Kpi icon={ListChecks} label="Ready to generate" value={String(schedule.filter((r) => r.status === "ready").length)} sub="Closed periods without a draft" /> : null}
       </div>
 
       <div className="mb-4 space-y-4 rounded-lg border border-border bg-card p-4">
@@ -212,8 +221,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
             value={tab}
             onChange={(v) => setSearch({ tab: v, status: undefined })}
             tabs={[
-              { value: "schedule", label: ar ? "Invoice queue" : "Payout schedule", count: schedule.filter((r) => r.status === "ready").length },
-              { value: "docs", label: ar ? "Invoices" : "Bills", count: docRows.length },
+              ...(ar ? [{ value: "docs", label: "Invoices", count: docRows.length }, { value: "schedule", label: "Ready to invoice", count: schedule.filter((r) => r.status === "ready").length }] : [{ value: "schedule", label: "Payout schedule", count: schedule.filter((r) => r.status === "ready").length }, { value: "docs", label: "Bills", count: docRows.length }]),
               { value: "partners", label: ar ? "Buyers" : "Publishers", count: partners.length },
             ]}
           />
@@ -222,7 +230,7 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
             <input aria-label="Search" placeholder={`Search ${ar ? "buyer or invoice" : "publisher or bill"}`} className={`${inputCls} pl-9`} value={search.q ?? ""} onChange={(e) => setSearch({ q: e.target.value || undefined })} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <details open={ar ? undefined : true}><summary className="cursor-pointer text-sm font-medium">More filters</summary><div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
           <Pick label="Status" value={statusOptions.some((o) => o.value === status) ? status : "all"} onChange={(v) => setSearch({ status: v === "all" ? undefined : v })} options={statusOptions} />
           <Pick label={ar ? "Owner" : "Manager"} value={manager} onChange={setManager} options={[{ value: "all", label: ar ? "All owners" : "All managers" }, ...STAFF.filter((s) => s.team === (ar ? "buyer" : "affiliate")).map((s) => ({ value: s.id, label: s.name }))]} />
           <Pick label="Partner" value={partnerId} onChange={setPartnerId} options={[{ value: "all", label: ar ? "All buyers" : "All publishers" }, ...partners.map((p) => ({ value: p.id, label: p.name }))]} />
@@ -231,19 +239,28 @@ export function LedgerPage({ side, search, setSearch }: { side: Side; search: Pa
           <Pick label="Currency" value={currency} onChange={setCurrency} options={[{ value: "all", label: "All currencies" }, ...(state.settings.lists["currencies"] ?? []).map((c) => ({ value: c["code"] ?? "", label: c["code"] ?? "" }))]} />
           <input type="date" aria-label="Due from" title="Due from" className={inputCls} value={from} onChange={(e) => setFrom(e.target.value)} />
           <input type="date" aria-label="Due to" title="Due to" className={inputCls} value={to} onChange={(e) => setTo(e.target.value)} />
-        </div>
+        </div></details>
       </div>
-      <Panel bodyClassName="p-0">
+      <Panel title={ar && tab === "docs" ? "Saved invoices" : undefined} bodyClassName="p-0">
         {tab === "schedule" ? <DataTable columns={scheduleColumns} rows={filteredSchedule} rowKey={(r) => r.key} /> : null}
         {tab === "docs" ? (
-          <DataTable columns={docColumns} rows={filteredDocs} rowKey={(r) => r.doc.id} rowLabel={(r) => `Open ${r.doc.number}`} onRowClick={(r) => setSearch({ doc: r.doc.id })} initialSort={{ key: "due", dir: "desc" }} />
+          <>
+            {ar ? <div className="divide-y divide-border md:hidden">{filteredDocs.map((r) => <article key={r.doc.id} className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><button className="font-mono font-medium text-primary" onClick={() => setSearch({ doc: r.doc.id })}>{r.doc.number}</button><DocStatus view={r.view} /></div>
+              <div>{partnerCell(r.partner, r.doc.partnerId)}</div>
+              <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Due {fmtDate(r.doc.dueDate)}</span><span className="font-mono">{money(r.view.balance, r.doc.currency)} due</span></div>
+              <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => setPaper(r.doc)}>Preview invoice</Button><Button size="sm" variant="ghost" onClick={() => setSearch({ doc: r.doc.id })}>Manage</Button></div>
+            </article>)}{!filteredDocs.length ? <p className="p-6 text-sm text-muted-foreground">No invoices match your search or filters.</p> : null}</div> : null}
+            <div className={ar ? "hidden md:block" : undefined}><DataTable columns={ar ? docColumns.filter((c) => !["source", "adj", "period"].includes(c.key)) : docColumns} rows={filteredDocs} rowKey={(r) => r.doc.id} rowLabel={(r) => `Open ${r.doc.number}`} onRowClick={(r) => setSearch({ doc: r.doc.id })} initialSort={{ key: "due", dir: "desc" }} /></div>
+          </>
         ) : null}
         {tab === "partners" ? <DataTable columns={partnerColumns} rows={filteredPartners} rowKey={(p) => p.id} /> : null}
       </Panel>
 
+      {paper ? <PrintDialog doc={paper} onClose={() => setPaper(null)} /> : null}
       {search.doc ? <DocDrawer docId={search.doc} onClose={() => setSearch({ doc: undefined })} /> : null}
       {editor ? <DocEditorDialog side={side} onClose={() => setEditor(false)} onCreated={(id) => { setEditor(false); setSearch({ tab: "docs", doc: id }); }} /> : null}
-      {preview ? <BillingPreviewDialog side={side} onClose={() => setPreview(false)} /> : null}
+      {preview ? <BillingPreviewDialog side={side} onClose={() => setPreview(false)} {...(ar ? { onGenerated: (numbers: string[]) => { setGenerated(numbers); setPreview(false); setSearch({ tab: "docs", status: undefined, q: undefined }); } } : {})} /> : null}
     </div>
   );
 }

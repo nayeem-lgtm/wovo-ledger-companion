@@ -26,25 +26,25 @@ export function PreviewStatus({ row }: { row: PreviewRow }) {
   );
 }
 
-export function RunPreviewButton({ side, variant = "default" }: { side?: Side; variant?: "default" | "outline" }) {
+export function RunPreviewButton({ side, variant = "default", onGenerated }: { side?: Side; variant?: "default" | "outline"; onGenerated?: (numbers: string[]) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Button size="sm" variant={variant} className={variant === "outline" ? "border-border bg-transparent" : undefined} onClick={() => setOpen(true)}>
-        <PlayCircle strokeWidth={1.5} /> Run billing preview
+        <PlayCircle strokeWidth={1.5} /> {side === "AR" ? "Generate invoices" : "Run billing preview"}
       </Button>
-      {open ? <BillingPreviewDialog {...(side ? { side } : {})} onClose={() => setOpen(false)} /> : null}
+      {open ? <BillingPreviewDialog {...(side ? { side } : {})} {...(onGenerated ? { onGenerated } : {})} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
 
-export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: () => void }) {
+export function BillingPreviewDialog({ side, onClose, onGenerated }: { side?: Side; onClose: () => void; onGenerated?: (numbers: string[]) => void }) {
   const { state, actions, can } = useDemo();
   const rows = useMemo(() => previewRows(state), [state]);
   const [sideFilter, setSideFilter] = useState<string>(side ?? "all");
   const [period, setPeriod] = useState("all");
-  const [status, setStatus] = useState("actionable");
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [status, setStatus] = useState(side === "AR" ? "ready" : "actionable");
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(side === "AR" ? rows.filter((r) => r.side === "AR" && r.status === "ready").map((r) => r.key) : []));
   const [confirm, setConfirm] = useState(false);
 
   const periods = useMemo(() => {
@@ -82,6 +82,7 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
     }
     setSelected(new Set());
     setConfirm(false);
+    if (res.created.length && onGenerated) { onGenerated(res.created); onClose(); }
   };
 
   return (
@@ -89,7 +90,7 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
       <DialogContent className="flex max-h-[94vh] max-w-[1180px] flex-col gap-0 overflow-hidden border-border bg-card p-0">
         <DialogHeader className="border-b border-border px-5 py-4">
           <div className="flex items-center gap-2">
-            <DialogTitle className="text-base">Billing preview</DialogTitle>
+            <DialogTitle className="text-base">{side === "AR" ? "Generate buyer invoices" : "Billing preview"}</DialogTitle>
             <Pill tone="warning">Simulation</Pill>
             <Help title="How the preview works">
               <p>Periods follow each partner's billing cycle. A period is <strong>ready</strong> only after it has closed (period end + 1 day at the cutoff). Open periods are shown but cannot be generated.</p>
@@ -98,10 +99,10 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
               <p>One draft per key: entity + partner + side + period start/end + currency. Generating the same key again creates nothing.</p>
             </Help>
           </div>
-          <DialogDescription className="text-sm">Choose the as-of date and period, review each row, then generate drafts. Drafts are never sent and no money moves.</DialogDescription>
+          <DialogDescription className="text-sm">{side === "AR" ? "Ready billing periods are selected for you. Review the buyers and amounts, uncheck any you do not want, then generate. Your drafts will appear in Invoices. Nothing is emailed." : "Choose the as-of date and period, review each row, then generate drafts. Drafts are never sent and no money moves."}</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-wrap items-end gap-3 border-b border-border px-5 py-3">
+        <details open={side === "AR" ? undefined : true} className="border-b border-border px-5 py-3"><summary className="cursor-pointer text-sm font-medium">Billing date &amp; filters</summary><div className="mt-3 flex flex-wrap items-end gap-3">
           <label className="block">
             <span className={`${labelCls} mb-1 block`}>As-of date</span>
             <input type="date" aria-label="Preview as-of date" className={cn(inputCls, "w-[140px]")} min="2026-12-01" max="2027-03-31" value={state.asOf} onChange={(e) => isValidDate(e.target.value) && e.target.value >= "2026-12-01" && e.target.value <= "2027-03-31" && actions.setAsOf(e.target.value)} />
@@ -128,10 +129,10 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
               ))}
             </div>
           </div>
-        </div>
+        </div></details>
 
         <div className="flex-1 overflow-auto">
-          <table className="w-full min-w-[1080px] border-collapse text-sm">
+          <table className={cn("w-full border-collapse text-sm", side === "AR" ? "min-w-[640px]" : "min-w-[1080px]")}>
             <thead className="sticky top-0 bg-card">
               <tr className="border-b border-border text-left text-[10px] font-mono uppercase tracking-[0.1em] text-muted-foreground">
                 <th className="w-8 px-3 py-2">
@@ -143,12 +144,12 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
                 </th>
                 <th className="px-2 py-2 font-medium">Partner</th>
                 <th className="px-2 py-2 font-medium">Service period</th>
-                <th className="px-2 py-2 text-right font-medium">Source</th>
-                <th className="px-2 py-2 text-right font-medium">Adjust.</th>
-                <th className="px-2 py-2 text-right font-medium">Held</th>
+                <th className={cn("px-2 py-2 text-right font-medium", side === "AR" && "hidden")}> Source</th>
+                <th className={cn("px-2 py-2 text-right font-medium", side === "AR" && "hidden")}> Adjust.</th>
+                <th className={cn("px-2 py-2 text-right font-medium", side === "AR" && "hidden")}> Held</th>
                 <th className="px-2 py-2 text-right font-medium">Net + tax</th>
-                <th className="px-2 py-2 font-medium">Term</th>
-                <th className="px-2 py-2 font-medium">Issue</th>
+                <th className={cn("px-2 py-2 font-medium", side === "AR" && "hidden")}> Term</th>
+                <th className={cn("px-2 py-2 font-medium", side === "AR" && "hidden")}> Issue</th>
                 <th className="px-2 py-2 font-medium">Due</th>
                 <th className="px-2 py-2 font-medium">Status</th>
               </tr>
@@ -169,18 +170,18 @@ export function BillingPreviewDialog({ side, onClose }: { side?: Side; onClose: 
                       {fmtRange(r.start, r.end)}
                       {r.clipped ? <div className="text-xs text-muted-foreground">cut at terms change</div> : null}
                     </td>
-                    <td className="px-2 py-2 text-right tabular-nums">
+                    <td className={cn("px-2 py-2 text-right tabular-nums", side === "AR" && "hidden")}>
                       {fmtMoney(r.gross, r.currency)}
                       {r.duplicates ? <div className="text-xs text-muted-foreground">{r.duplicates} duplicate ID removed</div> : null}
                     </td>
-                    <td className="px-2 py-2 text-right tabular-nums">{fmtMoney(r.adjustments, r.currency)}</td>
-                    <td className={cn("px-2 py-2 text-right tabular-nums", r.held > 0 && "text-warning")}>{fmtMoney(r.held, r.currency)}</td>
+                    <td className={cn("px-2 py-2 text-right tabular-nums", side === "AR" && "hidden")}>{fmtMoney(r.adjustments, r.currency)}</td>
+                    <td className={cn("px-2 py-2 text-right tabular-nums", r.held > 0 && "text-warning", side === "AR" && "hidden")}>{fmtMoney(r.held, r.currency)}</td>
                     <td className="px-2 py-2 text-right tabular-nums">
                       <span className="font-medium">{fmtMoney(r.total, r.currency)}</span>
                       {r.tax ? <div className="text-xs text-muted-foreground">incl. tax {fmtMoney(r.tax, r.currency)}</div> : null}
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2">{r.terms ? r.termsLabel : <Pill tone="warning">Needs terms</Pill>}</td>
-                    <td className="whitespace-nowrap px-2 py-2 tabular-nums">{fmtDate(r.issue)}</td>
+                    <td className={cn("whitespace-nowrap px-2 py-2", side === "AR" && "hidden")}>{r.terms ? r.termsLabel : <Pill tone="warning">Needs terms</Pill>}</td>
+                    <td className={cn("whitespace-nowrap px-2 py-2 tabular-nums", side === "AR" && "hidden")}>{fmtDate(r.issue)}</td>
                     <td className="whitespace-nowrap px-2 py-2 tabular-nums">{fmtDate(r.due)}</td>
                     <td className="px-2 py-2">
                       <PreviewStatus row={r} />
