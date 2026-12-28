@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { WishlistSheet } from "./wishlist";
 import { ArrowDown, ArrowRight, ArrowUp, CalendarDays, CircleDollarSign, ClipboardCheck, FlaskConical, HandCoins, ListChecks, Radio, Search, ShieldAlert, TrendingUp, TriangleAlert, Users, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from "recharts";
@@ -511,5 +512,7 @@ export function OpsModule({ slug, title }: { slug: string; title: string }) {
   if (slug === "advertiser-dashboard") return <AdvertiserDashboard />;
   if (slug === "team-performance") return <TeamPerformance />;
   if (slug === "buyer-funnel") return <BuyerFunnel />;
+  if (slug === "affiliate-wishlist") return <WishlistSheet kind="affiliate" />;
+  if (slug === "wishlist") return <WishlistSheet kind="advertiser" />;
   return <SimpleModule slug={slug} title={title} />;
 }
