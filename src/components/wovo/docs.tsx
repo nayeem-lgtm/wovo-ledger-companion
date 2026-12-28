@@ -15,6 +15,7 @@ import type { Doc, DocLine, Side } from "@/lib/acct/types";
 import { cn } from "@/lib/utils";
 
 import { DemoNote, DocStatus, Field, Help, KV, Pick, Pill, inputCls, labelCls } from "./ui";
+import { InvoiceSheet } from "./invoice-sheet";
 
 export function PartnerLink({ id, kind, children, className }: { id: string; kind: "publisher" | "buyer"; children: ReactNode; className?: string }) {
   const cls = cn("rounded-sm hover:text-primary hover:underline focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring", className);
@@ -399,12 +400,12 @@ export function PrintDialog({ doc, onClose }: { doc: Doc; onClose: () => void })
   const sub = round2(doc.lines.reduce((s, l) => s + l.amount, 0));
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto border-border bg-card">
+      <DialogContent className={cn("max-h-[92vh] overflow-y-auto border-border bg-card", ar ? "sm:max-w-[848px]" : "max-w-3xl")}>
         <DialogHeader>
           <DialogTitle className="text-base">PDF / print preview · {doc.number}</DialogTitle>
           <DialogDescription className="text-sm">Preview only. Nothing is sent to the {ar ? "buyer" : "publisher"}.</DialogDescription>
         </DialogHeader>
-        <div className="print-sheet relative overflow-hidden rounded-md bg-paper p-8 text-[12px] text-paper-foreground">
+        {ar ? <div className="overflow-x-auto"><InvoiceSheet doc={doc} /></div> : <div className="print-sheet relative overflow-hidden rounded-md bg-paper p-8 text-[12px] text-paper-foreground">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="-rotate-[24deg] select-none text-[120px] font-bold tracking-widest text-paper-foreground/10">DEMO</span>
           </div>
@@ -470,7 +471,7 @@ export function PrintDialog({ doc, onClose }: { doc: Doc; onClose: () => void })
             ) : null}
             <p className="mt-6 border-t border-paper-border pt-3 text-[10px] text-paper-muted">DEMO document with fictional data. Not a real invoice or remittance. No payment is requested or made.</p>
           </div>
-        </div>
+        </div>}
         <DialogFooter>
           <Button variant="ghost" size="sm" onClick={onClose}>Close</Button>
           <Button size="sm" onClick={() => window.print()}>
